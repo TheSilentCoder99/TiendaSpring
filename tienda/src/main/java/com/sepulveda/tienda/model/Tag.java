@@ -7,10 +7,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
-@Table(name = "brands")
+@Table(name = "tags")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,6 +26,6 @@ public class Tag {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "tag")
-    private List<Product> products = new ArrayList<>();
+    @ManyToMany(mappedBy = "tags")
+    private Set<Product> products = new HashSet<>();
 }

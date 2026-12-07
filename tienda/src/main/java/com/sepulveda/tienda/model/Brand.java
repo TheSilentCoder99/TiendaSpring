@@ -28,6 +28,6 @@ public class Brand {
     @Column(nullable = false)
     private String country;
 
-    @Column
+    @OneToMany(mappedBy = "brand")
     private List<Product> products = new ArrayList<>();
 }
