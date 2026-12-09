@@ -1,0 +1,15 @@
+    /*
+    • save(S entity): Guarda o actualiza una entidad en la base de datos.
+• saveAll(Iterable<S> entities): Guarda una colección de entidades.
+• findById(ID id): Busca una entidad por su clave primaria y devuelve un Optional<T>.
+• existsById(ID id): Devuelve true si existe una entidad con ese ID.
+• findAll(): Devuelve una lista (List<T>) con todos los registros de la tabla.
+• findAllById(Iterable<ID> ids): Devuelve una lista con las entidades que coinciden con los IDs proporcionados.
+• count(): Devuelve el número total de registros (long).
+• deleteById(ID id): Elimina el registro correspondiente al ID indicado.
+• delete(T entity): Elimina una entidad específica.
+• deleteAllById(Iterable<? extends ID> ids): Elimina todos los registros cuyos IDs coincidan con la lista.
+• deleteAll(Iterable<? extends T> entities): Elimina las entidades proporcionadas.
+• deleteAll(): Elimina todos los registros de la tabla.
+
+    * */
