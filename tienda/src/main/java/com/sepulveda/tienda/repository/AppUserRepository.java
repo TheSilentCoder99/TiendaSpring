@@ -1,17 +1,17 @@
 package com.sepulveda.tienda.repository;
 
 import com.sepulveda.tienda.model.AppUser;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface AppUserRepository {
+public interface AppUserRepository  extends JpaRepository<AppUser,Long> {
 
-    List<AppUser> FindByName(String name);
+    Optional<AppUser> findByUsername(String Username);
 
     //Comprobar si un usuario existe mediante su username o email
-    Optional<Boolean> existsByUsername(String username);
+    boolean existsByUsername(String username);
 
-    Boolean existsByEmail(String email);
+    boolean existsByEmail(String email);
 
 }

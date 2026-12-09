@@ -1,4 +1,8 @@
 package com.sepulveda.tienda.repository;
 
-public interface CategoryRepository {
+import com.sepulveda.tienda.model.Category;
+import com.sepulveda.tienda.model.Order;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CategoryRepository  extends JpaRepository<Category,Long> {
 }

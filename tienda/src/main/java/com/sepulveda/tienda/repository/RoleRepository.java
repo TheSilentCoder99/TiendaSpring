@@ -1,12 +1,13 @@
 package com.sepulveda.tienda.repository;
 
-import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Role;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
-public interface RoleRepository {
+public interface RoleRepository extends JpaRepository<Role,Long> {
 
-    List<Role.RolNombre> FindByName(Role.RolNombre rol);
+    Optional<Role> findByName(Role.RolNombre rol);
 
 }
