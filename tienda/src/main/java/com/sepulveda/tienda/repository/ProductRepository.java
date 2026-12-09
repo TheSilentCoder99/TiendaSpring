@@ -1,6 +1,4 @@
 package com.sepulveda.tienda.repository;
-
-import com.sepulveda.tienda.model.Brand;
 import com.sepulveda.tienda.model.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -9,6 +7,15 @@ import java.util.List;
 public interface ProductRepository extends JpaRepository<Product,Long> {
 
     List<Product> findByCategoryId(Long categoryId);
+
+    //Pregunta si hay algún producto que pertenezca a una categoría/marca/etiqueta concreta
+    //En SQL-> SELECT EXISTS (SELECT 1 FROM products WHERE category_id = ?)
+
+    boolean existsByCategoryId(Long categoryId);
+
+    boolean existsByBrandId(Long brandId);
+
+    boolean existsByTagsId(Long tagId);
 
     List<Product> findByNameContainingIgnoreCase(String text);
 
