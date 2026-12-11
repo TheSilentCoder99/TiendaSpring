@@ -1,4 +1,86 @@
 package com.sepulveda.tienda.service;
 
+import com.sepulveda.tienda.exception.ResourceNotFoundException;
+import com.sepulveda.tienda.exception.UserAlreadyExistsException;
+import com.sepulveda.tienda.model.AppUser;
+import com.sepulveda.tienda.model.Role;
+import com.sepulveda.tienda.repository.AppUserRepository;
+import com.sepulveda.tienda.repository.RoleRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
 public class AppUserService {
+
+    private final AppUserRepository appUserRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public AppUser register(String username, String email, String rawPassword) {
+        if (appUserRepository.existsByUsername(username)) {
+            throw new UserAlreadyExistsException("El nombre de usuario elegido ya existe");
+        }
+        if (appUserRepository.existsByEmail(email)) {
+            throw new UserAlreadyExistsException("El email ya está registrado.");
+        }
+
+
+        Role rolCliente = roleRepository.findByName(Role.RolNombre.CLIENTE)
+                .orElseThrow(() -> new IllegalStateException("Falta el rol CLIENTE en la base de datos."));
+
+        AppUser usuario = new AppUser();
+        usuario.setUsername(username);
+        usuario.setEmail(email);
+        usuario.setPassword(passwordEncoder.encode(rawPassword));
+        usuario.setEnabled(true);
+        usuario.getRoles().add(rolCliente);
+
+        return appUserRepository.save(usuario);
+    }
+
+    public void cambiarRoles(Long userId, Set<Role.RolNombre> nombres) {
+
+        //Compruebo que el usuario existe
+        AppUser usuario = appUserRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", userId));
+
+        Set<Role> nuevosRoles = new HashSet<>();
+
+        // 2. Busco cada nombre que me pasa el usuario en la BD, si existe lo agrego al nuevo hashSet de roles que después le voy a asignar a ese mismo usuario. Si no existe porque se lo ha inventado, le lanzo una excepción.
+        for (Role.RolNombre nombre : nombres) {
+            Role rol = roleRepository.findByName(nombre)
+                    .orElseThrow(() -> new IllegalStateException("El rol " + nombre + " no existe en la base de datos."));
+            nuevosRoles.add(rol);
+        }
+
+        //Le doy los nuevos roles (sustituyendo los antiguos) y guardo los cambios en la BD
+        usuario.setRoles(nuevosRoles);
+        appUserRepository.save(usuario);
+    }
+
+
+    public List<AppUser> findAll(){
+        return appUserRepository.findAll();
+    }
+
+    public void activarDesactivar(Long userId){
+
+        AppUser usuario = appUserRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", userId));
+
+        if(usuario.isEnabled()){
+            usuario.setEnabled(false);
+        }else{
+            usuario.setEnabled(true);
+        }
+
+        appUserRepository.save(usuario);
+    }
+
 }

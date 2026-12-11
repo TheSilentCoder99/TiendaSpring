@@ -4,6 +4,7 @@ package com.sepulveda.tienda.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,6 +36,7 @@ public class AppUser {
 
     //Falta hashear la contraseña
     @NotBlank(message = "Debes ingresar tu contraseña.")
+    @Size(min = 6)
     @Column(nullable = false)
     private String password;
 

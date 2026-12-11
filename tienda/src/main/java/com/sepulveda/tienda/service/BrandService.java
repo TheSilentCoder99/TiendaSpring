@@ -17,7 +17,6 @@ public class BrandService {
     private final BrandRepository brandRepository;
     private final ProductRepository productRepository;
 
-
     public List<Brand> findAll() {
         return brandRepository.findAll();
     }
