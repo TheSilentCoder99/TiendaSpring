@@ -34,7 +34,6 @@ public class AppUser {
     @Column(unique = true, nullable = false)
     private String email;
 
-    //Falta hashear la contraseña
     @NotBlank(message = "Debes ingresar tu contraseña.")
     @Size(min = 6)
     @Column(nullable = false)
