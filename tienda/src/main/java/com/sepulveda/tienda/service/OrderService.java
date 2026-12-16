@@ -1,6 +1,7 @@
 package com.sepulveda.tienda.service;
 
 import com.sepulveda.tienda.dto.ItemPedidoRequest;
+import com.sepulveda.tienda.exception.InsufficientStockException;
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Order;
@@ -66,6 +67,14 @@ public class OrderService {
 
             Product producto = productRepository.findById(pedidoItem.productId())
                     .orElseThrow(() -> new ResourceNotFoundException("Producto", pedidoItem.productId()));
+
+            if (producto.getStock() < pedidoItem.quantity()) {
+                throw new InsufficientStockException(
+                        "Stock insuficiente para el producto '" + producto.getName()
+                                + "' (disponible: " + producto.getStock()
+                                + ", solicitado: " + pedidoItem.quantity() + ")"
+                );
+            }
 
 //           Por cada producto encontrado, creo una línea de pedido
             OrderItem item = new OrderItem();
