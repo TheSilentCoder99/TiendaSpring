@@ -46,7 +46,10 @@ public class Order {
     private List<OrderItem> items = new ArrayList<>();
 
     public void addItem(OrderItem item) {
+
+//        Se añade una nueva línea de pedido a ESTAS líneas de pedido
         items.add(item);
+//        Estas líneas de pedido pertenecen a este pedido
         item.setOrder(this); // sincroniza el lado propietario
     }
 }
