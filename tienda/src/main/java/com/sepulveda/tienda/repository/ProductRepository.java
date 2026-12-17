@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product,Long> {
 
+//    EntityGraph funciona en consultas concretas, no es una propiedad permanente de la entidad. Solo se pone en repositorios.
     @EntityGraph(attributePaths = {"category", "brand", "tags"})
     List<Product> findAll();
 

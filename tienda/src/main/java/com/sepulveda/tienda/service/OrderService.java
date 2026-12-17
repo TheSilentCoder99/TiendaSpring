@@ -28,7 +28,6 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final AppUserRepository appUserRepository;
 
-
     public List<Order> findAll(){
         return orderRepository.findAll();
     }

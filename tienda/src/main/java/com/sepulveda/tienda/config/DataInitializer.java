@@ -1,7 +1,9 @@
 package com.sepulveda.tienda.config;
 
+import com.sepulveda.tienda.dto.ItemPedidoRequest;
 import com.sepulveda.tienda.model.*;
 import com.sepulveda.tienda.repository.*;
+import com.sepulveda.tienda.service.OrderService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -11,6 +13,7 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -23,7 +26,9 @@ public class DataInitializer implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final PasswordEncoder passwordEncoder;
+    private final OrderService orderService;
 
+//    En esta clase puedo crear datos antes de que empiece la app
     public DataInitializer(RoleRepository roleRepository,
                            AppUserRepository appUserRepository,
                            CategoryRepository categoryRepository,
@@ -31,7 +36,7 @@ public class DataInitializer implements CommandLineRunner {
                            TagRepository tagRepository,
                            ProductRepository productRepository,
                            OrderRepository orderRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder, OrderService orderService) {
         this.roleRepository = roleRepository;
         this.appUserRepository = appUserRepository;
         this.categoryRepository = categoryRepository;
@@ -40,16 +45,36 @@ public class DataInitializer implements CommandLineRunner {
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.passwordEncoder = passwordEncoder;
+        this.orderService = orderService;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
+        // Evita duplicar datos si ya hay roles o usuarios cargados
         if (roleRepository.count() > 0 || appUserRepository.count() > 0) {
             return;
         }
-        // 1. Crear roles (ADMIN, GESTOR, CLIENTE) y guardarlos para poder asignarlos a los usuarios
+//        En run declaro todos los métodos que mas tarde creo debajo. Se van a iniciar y van a crear datos antes de que empiece la app.
 
+        // 1. Roles y usuarios con contraseña cifrada mediante BCrypt
+        List<Role> roles = crearRoles();
+        AppUser cliente = crearUsuarios(roles);
+
+        // 2. Categorías, marcas y etiquetas
+        List<Category> categorias = crearCategorias();
+        List<Brand> marcas = crearMarcas();
+        List<Tag> etiquetas = crearEtiquetas();
+
+        // 3. Productos vinculados a categoría, marca y etiquetas
+        List<Product> productos = crearProductos(categorias, marcas, etiquetas);
+
+        // 4. Pedidos de ejemplo para el usuario "cliente"
+        crearPedidosEjemplo(cliente, productos);
+    }
+
+
+    private List<Role> crearRoles() {
         Role rolAdmin = new Role();
         rolAdmin.setName(Role.RolNombre.ADMIN);
 
@@ -58,29 +83,38 @@ public class DataInitializer implements CommandLineRunner {
 
         Role rolCliente = new Role();
         rolCliente.setName(Role.RolNombre.CLIENTE);
-        roleRepository.saveAll(List.of(rolAdmin, rolGestor, rolCliente));
 
-        // 2. Crear usuarios admin, gestor, cliente con passwordEncoder.encode("...")
+        return roleRepository.saveAll(List.of(rolAdmin, rolGestor, rolCliente));
+    }
+
+    private AppUser crearUsuarios(List<Role> roles) {
+        Role rolAdmin = roles.get(0);
+        Role rolGestor = roles.get(1);
+        Role rolCliente = roles.get(2);
+
         AppUser admin = new AppUser();
         admin.setUsername("admin");
         admin.setEmail("admin@tienda.local");
         admin.setPassword(passwordEncoder.encode("123456"));
-        admin.setRoles(Set.of(rolAdmin));
+        admin.setRoles(new HashSet<>(Set.of(rolAdmin)));
 
         AppUser gestor = new AppUser();
         gestor.setUsername("gestor");
         gestor.setEmail("gestor@tienda.local");
         gestor.setPassword(passwordEncoder.encode("123456"));
-        gestor.setRoles(Set.of(rolGestor));
+        gestor.setRoles(new HashSet<>(Set.of(rolGestor)));
 
         AppUser cliente = new AppUser();
         cliente.setUsername("cliente");
         cliente.setEmail("cliente@tienda.local");
         cliente.setPassword(passwordEncoder.encode("123456"));
-        cliente.setRoles(Set.of(rolCliente));
-        appUserRepository.saveAll(List.of(admin, gestor, cliente));
+        cliente.setRoles(new HashSet<>(Set.of(rolCliente)));
 
-        // 3. Crear >= 4 categorías
+        appUserRepository.saveAll(List.of(admin, gestor, cliente));
+        return cliente;
+    }
+
+    private List<Category> crearCategorias() {
         Category catRopa = new Category();
         catRopa.setName("Ropa");
 
@@ -93,17 +127,11 @@ public class DataInitializer implements CommandLineRunner {
         Category catDeporte = new Category();
         catDeporte.setName("Deporte");
 
-//        Se guardan
-        List<Category> categorias = categoryRepository.saveAll(
+        return categoryRepository.saveAll(
                 List.of(catRopa, catCalzado, catAccesorios, catDeporte)
         );
-
-        // 5. Crear >= 2 pedidos para cliente usando order.addItem(...) y orderRepository.save(...)
-
     }
 
-    //        Creando las marcas
-//    Creo y guardo una lista de marcas
     private List<Brand> crearMarcas() {
         List<Brand> brands = List.of(
                 buildBrand("SepulvedaWear", "España"),
@@ -114,7 +142,6 @@ public class DataInitializer implements CommandLineRunner {
         return brandRepository.saveAll(brands);
     }
 
-//    Mtodo para construir marcas
     private Brand buildBrand(String name, String country) {
         Brand brand = new Brand();
         brand.setName(name);
@@ -140,7 +167,6 @@ public class DataInitializer implements CommandLineRunner {
         return tag;
     }
 
-//    Creo los productos
     private List<Product> crearProductos(List<Category> categorias,
                                          List<Brand> marcas,
                                          List<Tag> etiquetas) {
@@ -157,7 +183,7 @@ public class DataInitializer implements CommandLineRunner {
                         categorias.get(1), marcas.get(1), Set.of(etiquetas.get(4), etiquetas.get(5))),
                 buildProduct("Zapatillas Casual", "Uso urbano cómodo", "59.99", 18,
                         categorias.get(1), marcas.get(2), Set.of(etiquetas.get(1))),
-                buildProduct("Mochila Urbana", "Compartimento portátil 15\"", "49.00", 14,
+                buildProduct("Mochila Urbana", "Compartimento portátil", "49.00", 14,
                         categorias.get(2), marcas.get(3), Set.of(etiquetas.get(2), etiquetas.get(5))),
                 buildProduct("Gorra Técnica", "Transpirable y ligera", "16.50", 30,
                         categorias.get(2), marcas.get(2), Set.of(etiquetas.get(1), etiquetas.get(3))),
@@ -190,5 +216,29 @@ public class DataInitializer implements CommandLineRunner {
         product.setTags(new HashSet<>(tags));
         return product;
     }
-}
 
+    private void crearPedidosEjemplo(AppUser cliente, List<Product> productos){
+
+//        Reutilizo lógica implementada en el service para crear un pedido y crearle y añadirle líneas de pedido
+
+        int indiceAleatorio = ThreadLocalRandom.current().nextInt(productos.size());
+
+        Order pedido1 = orderService.create(
+                cliente.getId(),
+                Set.of(
+                        new ItemPedidoRequest(productos.get(indiceAleatorio).getId(), 5),
+                        new ItemPedidoRequest(productos.get(indiceAleatorio).getId(), 3)
+                )
+        );
+
+        Order pedido2 = orderService.create(
+                cliente.getId(),
+                Set.of(
+                        new ItemPedidoRequest(productos.get(indiceAleatorio).getId(), 8)
+                )
+        );
+        pedido2.setStatus(Order.Status.CONFIRMED);
+        orderRepository.save(pedido2);
+    }
+
+}
