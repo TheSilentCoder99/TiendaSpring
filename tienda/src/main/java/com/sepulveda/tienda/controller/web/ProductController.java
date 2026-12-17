@@ -1,0 +1,85 @@
+package com.sepulveda.tienda.controller.web;
+
+import com.sepulveda.tienda.model.Product;
+import com.sepulveda.tienda.service.BrandService;
+import com.sepulveda.tienda.service.CategoryService;
+import com.sepulveda.tienda.service.ProductService;
+import com.sepulveda.tienda.service.TagService;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/products")
+public class ProductController {
+
+    private final ProductService productService;
+    private final CategoryService categoryService;
+    private final BrandService brandService;
+    private final TagService tagService;
+
+    public ProductController(ProductService productService,
+                             CategoryService categoryService,
+                             BrandService brandService,
+                             TagService tagService) {
+        this.productService = productService;
+        this.categoryService = categoryService;
+        this.brandService = brandService;
+        this.tagService = tagService;
+    }
+
+    @GetMapping
+    public String listar(@RequestParam(required = false) Long categoryId,
+                         @RequestParam(required = false) String q,
+                         Model model) {
+        model.addAttribute("products", productService.buscar(categoryId, q));
+        model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("selectedCategoryId", categoryId);
+        model.addAttribute("q", q);
+        return "products/list";
+    }
+
+    @GetMapping("/nuevo")
+    public String formularioNuevo(Model model) {
+        model.addAttribute("product", new Product());
+        cargarCatalogosFormulario(model);
+        return "products/form";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@Valid @ModelAttribute("product") Product product,
+                          BindingResult bindingResult,
+                          RedirectAttributes redirectAttributes,
+                          Model model) {
+        if (bindingResult.hasErrors()) {
+            cargarCatalogosFormulario(model);
+            return "products/form";
+        }
+        productService.save(product);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Producto guardado correctamente.");
+        return "redirect:/products";
+    }
+
+    @GetMapping("/editar/{id}")
+    public String formularioEditar(@PathVariable Long id, Model model) {
+        model.addAttribute("product", productService.findById(id));
+        cargarCatalogosFormulario(model);
+        return "products/form";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        productService.delete(id);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Producto eliminado correctamente.");
+        return "redirect:/products";
+    }
+
+    private void cargarCatalogosFormulario(Model model) {
+        model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("brands", brandService.findAll());
+        model.addAttribute("tags", tagService.findAll());
+    }
+}

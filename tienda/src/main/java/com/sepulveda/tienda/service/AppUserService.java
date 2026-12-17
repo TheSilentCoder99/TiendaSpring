@@ -22,6 +22,18 @@ public class AppUserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
+
+    public List<AppUser> findAll(){
+        return appUserRepository.findAll();
+    }
+
+
+
+//    Comprobar si el usuario está activo o no
+    public boolean isEnabled(String id){
+        return appUserRepository.existsByIdAndEnabledTrue(id);
+    }
+
     public AppUser register(String username, String email, String rawPassword) {
         if (appUserRepository.existsByUsername(username)) {
             throw new UserAlreadyExistsException("El nombre de usuario elegido ya existe");
@@ -62,11 +74,6 @@ public class AppUserService {
         //Le doy los nuevos roles (sustituyendo los antiguos) y guardo los cambios en la BD. save se usa para crear y para actualizar.
         usuario.setRoles(nuevosRoles);
         appUserRepository.save(usuario);
-    }
-
-
-    public List<AppUser> findAll(){
-        return appUserRepository.findAll();
     }
 
     public void activarDesactivar(Long userId){

@@ -1,0 +1,60 @@
+package com.sepulveda.tienda.controller.web;
+
+import com.sepulveda.tienda.model.AppUser;
+import com.sepulveda.tienda.service.AppUserService;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Controller
+@RequestMapping("/admin/usuarios")
+public class UserAdminController {
+
+    private final AppUserService userService;
+
+    public UserAdminController(AppUserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public String listarUsuarios(Model model) {
+        model.addAttribute("users", userService.findAll());
+        return "admin/users/list";
+    }
+
+    @GetMapping("/editar/{id}")
+    public String editarRoles(@PathVariable Long id, Model model) {
+        model.addAttribute("user", userService.findById(id));
+        model.addAttribute("allRoles", userService.findAllRoles());
+        return "admin/users/edit-roles";
+    }
+
+    @PostMapping("/guardar")
+    public String guardarRoles(@RequestParam Long userId,
+                               @RequestParam(name = "roleIds", required = false) List<Long> roleIds,
+                               RedirectAttributes redirectAttributes) {
+        Set<Long> ids = roleIds != null ? new HashSet<>(roleIds) : Set.of();
+        userService.actualizarRoles(userId, ids);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Roles actualizados correctamente.");
+        return "redirect:/admin/usuarios";
+    }
+
+    @PostMapping("/{id}/activar")
+    public String cambiarEstadoActivacion(@PathVariable Long id,
+                                          Authentication authentication,
+                                          RedirectAttributes redirectAttributes) {
+        AppUser actual = userService.findByUsername(authentication.getName());
+        if (actual.getId().equals(id)) {
+            redirectAttributes.addFlashAttribute("mensajeError", "No puedes desactivar tu propia cuenta.");
+            return "redirect:/admin/usuarios";
+        }
+        userService.alternarActivacion(id);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Estado de la cuenta actualizado.");
+        return "redirect:/admin/usuarios";
+    }
+}

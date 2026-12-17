@@ -31,9 +31,7 @@ public class Role {
     private RolNombre name;
 
 
-    @NotNull
-    @Column(nullable = false, unique = true)
     @ManyToMany(mappedBy = "roles")
-    private List<AppUser>  AppUsers;
+    private List<AppUser> AppUsers;
 
 }

@@ -1,0 +1,59 @@
+package com.sepulveda.tienda.controller.web;
+
+import com.sepulveda.tienda.model.Category;
+import com.sepulveda.tienda.service.CategoryService;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/categories")
+public class CategoryController {
+
+    private final CategoryService categoryService;
+
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
+    }
+
+    @GetMapping
+    public String listar(Model model) {
+        model.addAttribute("categories", categoryService.findAll());
+        return "categories/list";
+    }
+
+    @GetMapping("/nuevo")
+    public String mostrarFormularioNuevo(Model model) {
+        model.addAttribute("category", new Category());
+        return "categories/form";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@Valid @ModelAttribute("category") Category category,
+                          BindingResult bindingResult,
+                          RedirectAttributes redirectAttributes,
+                          Model model) {
+        if (bindingResult.hasErrors()) {
+            return "categories/form";
+        }
+        categoryService.save(category);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Categoría guardada correctamente.");
+        return "redirect:/categories";
+    }
+
+    @GetMapping("/editar/{id}")
+    public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
+        model.addAttribute("category", categoryService.findById(id));
+        return "categories/form";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        categoryService.delete(id);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Categoría eliminada correctamente.");
+        return "redirect:/categories";
+    }
+}

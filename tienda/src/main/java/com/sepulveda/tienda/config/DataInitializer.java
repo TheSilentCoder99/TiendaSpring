@@ -58,6 +58,7 @@ public class DataInitializer implements CommandLineRunner {
 //        En run declaro todos los métodos que mas tarde creo debajo. Se van a iniciar y van a crear datos antes de que empiece la app.
 
         // 1. Roles y usuarios con contraseña cifrada mediante BCrypt
+
         List<Role> roles = crearRoles();
         AppUser cliente = crearUsuarios(roles);
 
@@ -78,6 +79,7 @@ public class DataInitializer implements CommandLineRunner {
         Role rolAdmin = new Role();
         rolAdmin.setName(Role.RolNombre.ADMIN);
 
+
         Role rolGestor = new Role();
         rolGestor.setName(Role.RolNombre.GESTOR);
 
@@ -95,19 +97,19 @@ public class DataInitializer implements CommandLineRunner {
         AppUser admin = new AppUser();
         admin.setUsername("admin");
         admin.setEmail("admin@tienda.local");
-        admin.setPassword(passwordEncoder.encode("123456"));
+        admin.setPassword(passwordEncoder.encode("password"));
         admin.setRoles(new HashSet<>(Set.of(rolAdmin)));
 
         AppUser gestor = new AppUser();
         gestor.setUsername("gestor");
         gestor.setEmail("gestor@tienda.local");
-        gestor.setPassword(passwordEncoder.encode("123456"));
+        gestor.setPassword(passwordEncoder.encode("password"));
         gestor.setRoles(new HashSet<>(Set.of(rolGestor)));
 
         AppUser cliente = new AppUser();
         cliente.setUsername("cliente");
         cliente.setEmail("cliente@tienda.local");
-        cliente.setPassword(passwordEncoder.encode("123456"));
+        cliente.setPassword(passwordEncoder.encode("password"));
         cliente.setRoles(new HashSet<>(Set.of(rolCliente)));
 
         appUserRepository.saveAll(List.of(admin, gestor, cliente));
