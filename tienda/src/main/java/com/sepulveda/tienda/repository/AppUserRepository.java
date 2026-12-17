@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface AppUserRepository  extends JpaRepository<AppUser,Long> {
 
-    Optional<AppUser> findByUsername(String Username);
+    AppUser findByUsername(String Username);
 
     //Comprobar si un usuario existe mediante su username o email
     boolean existsByUsername(String username);

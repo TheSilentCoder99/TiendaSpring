@@ -5,6 +5,7 @@ import com.sepulveda.tienda.exception.ResourceNotFoundException;
 import com.sepulveda.tienda.model.Product;
 import com.sepulveda.tienda.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,4 +39,19 @@ public class ProductService {
         productRepository.delete(productoABorrar);
     }
 
+    public List<Product> buscar(Long categoryId, String q) {
+        boolean tieneCategoria = categoryId != null;
+        boolean tieneTexto = q != null && !q.trim().isEmpty();
+
+        if (tieneCategoria && tieneTexto) {
+            return productRepository.findByCategoryIdAndNameContainingIgnoreCase(categoryId, q.trim());
+        }
+        if (tieneCategoria) {
+            return productRepository.findByCategoryId(categoryId);
+        }
+        if (tieneTexto) {
+            return productRepository.findByNameContainingIgnoreCase(q.trim());
+        }
+        return productRepository.findAll();
+    }
 }

@@ -2,12 +2,10 @@ package com.sepulveda.tienda.controller.web;
 
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.service.AppUserService;
-import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -32,7 +30,7 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
-    public String registrarUsuario(@Valid @ModelAttribute("user") AppUser user,
+    public String registrarUsuario(String username, String email, String rawPassword,
                                    BindingResult bindingResult,
                                    RedirectAttributes redirectAttributes,
                                    Model model) {
@@ -40,7 +38,7 @@ public class AuthController {
             return "auth/register";
         }
         try {
-            userService.registrarCliente(user);
+            userService.register(username, email,rawPassword);
         } catch (IllegalArgumentException ex) {
             model.addAttribute("errorRegistro", ex.getMessage());
             return "auth/register";

@@ -130,4 +130,12 @@ public class OrderService {
 
         orderRepository.delete(order);
     }
+
+    public void cancelarPedidoPropio(Long id, Long id1) {
+        
+    }
+
+    public void cambiarEstado(Long id, Order.Status status) {
+        
+    }
 }

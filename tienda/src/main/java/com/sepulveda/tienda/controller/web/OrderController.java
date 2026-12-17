@@ -3,9 +3,9 @@ package com.sepulveda.tienda.controller.web;
 import com.sepulveda.tienda.dto.ItemPedidoRequest;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Order;
+import com.sepulveda.tienda.service.AppUserService;
 import com.sepulveda.tienda.service.OrderService;
 import com.sepulveda.tienda.service.ProductService;
-import com.sepulveda.tienda.service.UserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,11 +22,11 @@ public class OrderController {
 
     private final OrderService orderService;
     private final ProductService productService;
-    private final UserService userService;
+    private final AppUserService userService;
 
     public OrderController(OrderService orderService,
                            ProductService productService,
-                           UserService userService) {
+                           AppUserService userService) {
         this.orderService = orderService;
         this.productService = productService;
         this.userService = userService;
@@ -42,10 +42,13 @@ public class OrderController {
     public String guardarPedido(@RequestParam(required = false) Map<String, String> allParams,
                                 Authentication authentication,
                                 RedirectAttributes redirectAttributes) {
+
         AppUser usuario = userService.findByUsername(authentication.getName());
+
         Set<ItemPedidoRequest> items = extraerItemsSolicitados(allParams);
 
         orderService.create(usuario.getId(), items);
+
         redirectAttributes.addFlashAttribute("mensajeExito", "Pedido creado correctamente.");
         return "redirect:/pedidos/mis";
     }
@@ -53,7 +56,8 @@ public class OrderController {
     @GetMapping("/mis")
     public String misPedidos(Authentication authentication, Model model) {
         AppUser usuario = userService.findByUsername(authentication.getName());
-        model.addAttribute("orders", orderService.findByUserId(usuario.getId()));
+
+        model.addAttribute("orders", orderService.findbyId(usuario.getId()));
         return "orders/list";
     }
 
