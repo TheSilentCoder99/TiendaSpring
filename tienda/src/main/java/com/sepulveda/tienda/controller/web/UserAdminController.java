@@ -2,6 +2,7 @@ package com.sepulveda.tienda.controller.web;
 
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.service.AppUserService;
+import com.sepulveda.tienda.service.RoleService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,9 +17,11 @@ import java.util.Set;
 public class UserAdminController {
 
     private final AppUserService userService;
+    private final RoleService roleService;
 
-    public UserAdminController(AppUserService userService) {
+    public UserAdminController(AppUserService userService, RoleService roleService) {
         this.userService = userService;
+        this.roleService = roleService;
     }
 
     @GetMapping
@@ -30,7 +33,7 @@ public class UserAdminController {
     @GetMapping("/editar/{id}")
     public String editarRoles(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
-        model.addAttribute("allRoles", userService.findAllRoles());
+        model.addAttribute("allRoles", roleService.findAll());
         return "admin/users/edit-roles";
     }
 

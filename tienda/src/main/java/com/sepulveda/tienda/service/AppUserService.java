@@ -7,6 +7,7 @@ import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.repository.AppUserRepository;
 import com.sepulveda.tienda.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +29,10 @@ public class AppUserService {
         return appUserRepository.findAll();
     }
 
+    public Optional<AppUser> findById(Long id) {
+        return appUserRepository.findById(id);
+    }
+
     public AppUser findByUsername(String username){
         return appUserRepository.findByUsername(username);
     }
@@ -37,29 +42,29 @@ public class AppUserService {
         return appUserRepository.existsByIdAndEnabledTrue(id);
     }
 
-    public AppUser register(String username, String email, String rawPassword) {
-        if (appUserRepository.existsByUsername(username)) {
+    public AppUser register(AppUser user) {
+        if (appUserRepository.existsByUsername(user.getUsername())) {
             throw new UserAlreadyExistsException("El nombre de usuario elegido ya existe");
         }
-        if (appUserRepository.existsByEmail(email)) {
+        if (appUserRepository.existsByEmail(user.getEmail())) {
             throw new UserAlreadyExistsException("El email ya está registrado.");
         }
-
 
         Role rolCliente = roleRepository.findByName(Role.RolNombre.CLIENTE)
                 .orElseThrow(() -> new IllegalStateException("Falta el rol CLIENTE en la base de datos."));
 
-        AppUser usuario = new AppUser();
-        usuario.setUsername(username);
-        usuario.setEmail(email);
-        usuario.setPassword(passwordEncoder.encode(rawPassword));
-        usuario.setEnabled(true);
-        usuario.getRoles().add(rolCliente);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setEnabled(true);
+        if (user.getRoles() == null) {
+            user.setRoles(new HashSet<>());
+        }
+        user.getRoles().clear();
+        user.getRoles().add(rolCliente);
 
-        return appUserRepository.save(usuario);
+        return appUserRepository.save(user);
     }
 
-    public void cambiarRoles(Long userId, Set<Role.RolNombre> nombres) {
+    public void actualizarRoles(Long userId, Set<Role.RolNombre> nombres) {
 
         //Compruebo que el usuario existe
         AppUser usuario = appUserRepository.findById(userId)
@@ -89,7 +94,6 @@ public class AppUserService {
         }else{
             usuario.setEnabled(true);
         }
-
         appUserRepository.save(usuario);
     }
 
