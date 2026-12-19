@@ -19,6 +19,8 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
+//    Recibir peticiones y devolver vistas cargadas con datos desde la BD. Llegan a la vista a través de model
+
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("categories", categoryService.findAll());

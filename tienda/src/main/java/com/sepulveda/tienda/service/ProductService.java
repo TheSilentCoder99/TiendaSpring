@@ -43,6 +43,7 @@ public class ProductService {
         boolean tieneCategoria = categoryId != null;
         boolean tieneTexto = q != null && !q.trim().isEmpty();
 
+//        Dependiendo de lo que ingrese el usuario, se hace una búsqueda u otra
         if (tieneCategoria && tieneTexto) {
             return productRepository.findByCategoryIdAndNameContainingIgnoreCase(categoryId, q.trim());
         }
@@ -52,6 +53,7 @@ public class ProductService {
         if (tieneTexto) {
             return productRepository.findByNameContainingIgnoreCase(q.trim());
         }
+//        Si todas las búsquedas son false o no se busca nada, se muestran todos
         return productRepository.findAll();
     }
 }

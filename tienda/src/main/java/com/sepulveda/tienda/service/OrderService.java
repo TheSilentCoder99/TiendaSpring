@@ -3,6 +3,8 @@ package com.sepulveda.tienda.service;
 import com.sepulveda.tienda.dto.ItemPedidoRequest;
 import com.sepulveda.tienda.exception.InsufficientStockException;
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
+import com.sepulveda.tienda.exception.UserAlreadyExistsException;
+import com.sepulveda.tienda.exception.UserNotFoundException;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Order;
 import com.sepulveda.tienda.model.OrderItem;
@@ -36,10 +38,9 @@ public class OrderService {
         return orderRepository.findById(OrderId);
     }
 
-    public List<Order> findByUser(String userId){
-        return orderRepository.findByUserOrderByCreatedAtDesc(userId);
+    public List<Order> findAllByUserId(Long UserId){
+        return orderRepository.findByUserIdOrderByCreatedAtDesc(UserId);
     }
-
 
     @Transactional
     public Order create(Long UserId, Set<ItemPedidoRequest> itemsSolicitados) {
@@ -57,7 +58,7 @@ public class OrderService {
         Order order = new Order();
         order.setUser(usuario);
 
-//        Recorro cada record del Set y voy buscando su producto en la BD
+//        Recorro cada DTO del Set y voy buscando su producto en la BD
         for (ItemPedidoRequest pedidoItem : itemsSolicitados) {
 
             if (pedidoItem.quantity() <= 0) {
@@ -131,11 +132,32 @@ public class OrderService {
         orderRepository.delete(order);
     }
 
-    public void cancelarPedidoPropio(Long id, Long id1) {
-        
+
+    public void cambiarEstado(Long pedidoId, Order.Status status) {
+
+        Order PedidoActual = orderRepository.findById(pedidoId)
+                .orElseThrow(()->new NoSuchElementException("El pedido buscado no existe"));
+
+        PedidoActual.setStatus(status);
     }
 
-    public void cambiarEstado(Long id, Order.Status status) {
-        
+    public void cancelarPedidoPropio(Long UserId, Long pedidoId) {
+        AppUser UserActual = appUserRepository.findById(UserId)
+                .orElseThrow(()->new UserNotFoundException("El usuario buscado no existe"));
+
+        Order PedidoActual = orderRepository.findById(pedidoId)
+                .orElseThrow(()->new NoSuchElementException("El pedido buscado no existe"));
+
+        if(PedidoActual.getStatus().equals(Order.Status.PENDING)){
+            throw new IllegalStateException("Este pedido no se puede borrar. NO está PENDIENTE de procesar.");
+        }
+
+//        Solo se puede borrar un pedido propio y cuyo estado esté en pendiente
+        if(UserActual.getId().equals(PedidoActual.getUser().getId())){
+            orderRepository.delete(PedidoActual);
+        }else{
+            throw new IllegalStateException("Este pedido no te pertenece. No lo puedes borrar");
+        }
     }
+
 }

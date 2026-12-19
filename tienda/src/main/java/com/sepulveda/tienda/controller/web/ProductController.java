@@ -66,6 +66,7 @@ public class ProductController {
     @GetMapping("/editar/{id}")
     public String formularioEditar(@PathVariable Long id, Model model) {
         model.addAttribute("product", productService.findById(id));
+//        Se cargan todos los datos del resto de entidades en model para generar el formulario
         cargarCatalogosFormulario(model);
         return "products/form";
     }
@@ -77,6 +78,7 @@ public class ProductController {
         return "redirect:/products";
     }
 
+//    Method extra para centralizar el relleno de los desplegables
     private void cargarCatalogosFormulario(Model model) {
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("brands", brandService.findAll());

@@ -2,8 +2,7 @@ package com.sepulveda.tienda.model;
 
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,7 +10,6 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -21,6 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 public class Order {
 
+//    Pedidos con estados cerrados
     public enum Status {
         PENDING, CONFIRMED, SHIPPED, CANCELLED
     }
@@ -42,6 +41,7 @@ public class Order {
     @JoinColumn(name = "user_id", nullable = false)
     private AppUser user;
 
+//    Al borrar un pedido se borran todas las líneas de pedido
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 

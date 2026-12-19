@@ -39,10 +39,9 @@ public class OrderController {
     }
 
     @PostMapping("/guardar")
-    public String guardarPedido(@RequestParam(required = false) Map<String, String> allParams,
-                                Authentication authentication,
-                                RedirectAttributes redirectAttributes) {
+    public String guardarPedido(@RequestParam(required = false) Map<String, String> allParams,Authentication authentication, RedirectAttributes redirectAttributes) {
 
+//        nombre de usuario obtenido a través de los datos de autenticación
         AppUser usuario = userService.findByUsername(authentication.getName());
 
         Set<ItemPedidoRequest> items = extraerItemsSolicitados(allParams);
@@ -57,7 +56,7 @@ public class OrderController {
     public String misPedidos(Authentication authentication, Model model) {
         AppUser usuario = userService.findByUsername(authentication.getName());
 
-        model.addAttribute("orders", orderService.findbyId(usuario.getId()));
+        model.addAttribute("orders", orderService.findAllByUserId(usuario.getId()));
         return "orders/list";
     }
 
@@ -65,6 +64,7 @@ public class OrderController {
     public String detallePedido(@PathVariable Long id, Model model) {
         Order order = orderService.findbyId(id)
                 .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado: " + id));
+
         model.addAttribute("order", order);
         model.addAttribute("total", orderService.calcularTotal(order));
         return "orders/detail";
