@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo} ?: 'Error'">Error</title>
+</head>
+<body>
+<h1 th:text="${status} ?: 'Error'">Error</h1>
+<p th:text="${mensajeError} ?: 'Ha ocurrido un problema.'">Ha ocurrido un problema.</p>
+<a th:href="@{/products}">Volver al catálogo</a>
+</body>
+</html>

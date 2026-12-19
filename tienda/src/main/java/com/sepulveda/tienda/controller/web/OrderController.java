@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashSet;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Controller
@@ -80,8 +81,15 @@ public class OrderController {
     public String cambiarEstado(@PathVariable Long id,
                                 @RequestParam Order.Status status,
                                 RedirectAttributes redirectAttributes) {
-        orderService.cambiarEstado(id, status);
-        redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
+        try {
+            orderService.cambiarEstado(id, status);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
+        } catch (NoSuchElementException e) {
+            redirectAttributes.addFlashAttribute("mensajeFallo", e.getMessage());
+
+            return "redirect:/pedidos";
+        }
+
         return "redirect:/pedidos/" + id;
     }
 

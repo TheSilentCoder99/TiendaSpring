@@ -3,7 +3,6 @@ package com.sepulveda.tienda.service;
 import com.sepulveda.tienda.dto.ItemPedidoRequest;
 import com.sepulveda.tienda.exception.InsufficientStockException;
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
-import com.sepulveda.tienda.exception.UserAlreadyExistsException;
 import com.sepulveda.tienda.exception.UserNotFoundException;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Order;
@@ -132,13 +131,14 @@ public class OrderService {
         orderRepository.delete(order);
     }
 
-
     public void cambiarEstado(Long pedidoId, Order.Status status) {
 
         Order PedidoActual = orderRepository.findById(pedidoId)
                 .orElseThrow(()->new NoSuchElementException("El pedido buscado no existe"));
 
         PedidoActual.setStatus(status);
+
+        orderRepository.save(PedidoActual);
     }
 
     public void cancelarPedidoPropio(Long UserId, Long pedidoId) {
