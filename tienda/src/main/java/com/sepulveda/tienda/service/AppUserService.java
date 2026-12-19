@@ -2,6 +2,7 @@ package com.sepulveda.tienda.service;
 
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
 import com.sepulveda.tienda.exception.UserAlreadyExistsException;
+import com.sepulveda.tienda.exception.UserNotFoundException;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.repository.AppUserRepository;
@@ -30,12 +31,13 @@ public class AppUserService {
         return appUserRepository.findAll();
     }
 
-    public Optional<AppUser> findById(Long id) {
-        return appUserRepository.findById(id);
+    public AppUser findById(Long id) {
+
+        return appUserRepository.findById(id).orElseThrow(()->new UserNotFoundException("El usuario buscado no se encuentra"));
     }
 
     public AppUser findByUsername(String username){
-        return appUserRepository.findByUsername(username);
+        return appUserRepository.findByUsername(username).orElseThrow(()->new UserNotFoundException("El usuario buscado no se encuentra"));
     }
 
     //    Comprobar si el usuario está activo o no

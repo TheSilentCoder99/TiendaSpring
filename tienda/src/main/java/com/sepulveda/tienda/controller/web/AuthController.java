@@ -50,7 +50,7 @@ public class AuthController {
         return "redirect:/login";
     }
 
-
+//    El POST /login real lo procesa Spring Security cuando configures formLogin
     @GetMapping("/acceso-denegado")
     public String accesoDenegado() {
         return "error/403";

@@ -81,16 +81,11 @@ public class OrderController {
     public String cambiarEstado(@PathVariable Long id,
                                 @RequestParam Order.Status status,
                                 RedirectAttributes redirectAttributes) {
-        try {
+
             orderService.cambiarEstado(id, status);
             redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
-        } catch (NoSuchElementException e) {
-            redirectAttributes.addFlashAttribute("mensajeFallo", e.getMessage());
 
-            return "redirect:/pedidos";
-        }
-
-        return "redirect:/pedidos/" + id;
+         return "redirect:/pedidos/" + id;
     }
 
     @PostMapping("/{id}/cancelar")
@@ -100,6 +95,7 @@ public class OrderController {
         AppUser usuario = userService.findByUsername(authentication.getName());
         orderService.cancelarPedidoPropio(id, usuario.getId());
         redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
+
         return "redirect:/pedidos/mis";
     }
 
