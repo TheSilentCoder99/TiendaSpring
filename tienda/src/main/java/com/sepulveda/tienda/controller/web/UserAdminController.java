@@ -1,6 +1,7 @@
 package com.sepulveda.tienda.controller.web;
 
 import com.sepulveda.tienda.model.AppUser;
+import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.service.AppUserService;
 import com.sepulveda.tienda.service.RoleService;
 import org.springframework.security.core.Authentication;
@@ -39,9 +40,9 @@ public class UserAdminController {
 
     @PostMapping("/guardar")
     public String guardarRoles(@RequestParam Long userId,
-                               @RequestParam(name = "roleIds", required = false) List<Long> roleIds,
+                               @RequestParam(name = "roleIds", required = false) List<Role.RolNombre> roleIds,
                                RedirectAttributes redirectAttributes) {
-        Set<Long> ids = roleIds != null ? new HashSet<>(roleIds) : Set.of();
+        Set<Role.RolNombre> ids = roleIds != null ? new HashSet<>(roleIds) : Set.of();
         userService.actualizarRoles(userId, ids);
         redirectAttributes.addFlashAttribute("mensajeExito", "Roles actualizados correctamente.");
         return "redirect:/admin/usuarios";
@@ -51,12 +52,14 @@ public class UserAdminController {
     public String cambiarEstadoActivacion(@PathVariable Long id,
                                           Authentication authentication,
                                           RedirectAttributes redirectAttributes) {
+
         AppUser actual = userService.findByUsername(authentication.getName());
+
         if (actual.getId().equals(id)) {
             redirectAttributes.addFlashAttribute("mensajeError", "No puedes desactivar tu propia cuenta.");
             return "redirect:/admin/usuarios";
         }
-        userService.alternarActivacion(id);
+        userService.activarDesactivar(id);
         redirectAttributes.addFlashAttribute("mensajeExito", "Estado de la cuenta actualizado.");
         return "redirect:/admin/usuarios";
     }

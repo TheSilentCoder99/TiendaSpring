@@ -6,6 +6,7 @@ import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.repository.AppUserRepository;
 import com.sepulveda.tienda.repository.RoleRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -64,6 +65,7 @@ public class AppUserService {
         return appUserRepository.save(user);
     }
 
+    @Transactional
     public void actualizarRoles(Long userId, Set<Role.RolNombre> nombres) {
 
         //Compruebo que el usuario existe
@@ -73,10 +75,12 @@ public class AppUserService {
         Set<Role> nuevosRoles = new HashSet<>();
 
         // 2. Busco cada nombre que me pasa el usuario en la BD, si existe lo agrego al nuevo hashSet de roles que después le voy a asignar a ese mismo usuario. Si no existe porque se lo ha inventado, le lanzo una excepción.
-        for (Role.RolNombre nombre : nombres) {
-            Role rol = roleRepository.findByName(nombre)
-                    .orElseThrow(() -> new IllegalStateException("El rol " + nombre + " no existe en la base de datos."));
-            nuevosRoles.add(rol);
+        if (nombres != null) {
+            for (Role.RolNombre nombre : nombres) {
+                Role rol = roleRepository.findByName(nombre)
+                        .orElseThrow(() -> new IllegalStateException("El rol " + nombre + " no existe en la base de datos."));
+                nuevosRoles.add(rol);
+            }
         }
 
         //Le doy los nuevos roles (sustituyendo los antiguos) y guardo los cambios en la BD. save se usa para crear y para actualizar.
