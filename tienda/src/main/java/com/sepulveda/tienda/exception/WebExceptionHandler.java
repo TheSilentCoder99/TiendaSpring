@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import java.nio.channels.AcceptPendingException;
+import java.nio.file.AccessDeniedException;
 import java.util.NoSuchElementException;
 
 @ControllerAdvice(basePackages = "com.sepulveda.tienda.controller.web")
@@ -51,6 +53,12 @@ public class WebExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     public String handleConflict(IllegalStateException ex, Model model) {
         return poblarError(model, HttpStatus.CONFLICT, "Operación no permitida", ex.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String handleDenied(AccessDeniedException ex, Model model) {
+        return poblarError(model, HttpStatus.FORBIDDEN, "Acceso denegado", ex.getMessage());
     }
 
 //    Se asegura de que todos los métodos de control devuelvan los atributos necesarios para generar la vista

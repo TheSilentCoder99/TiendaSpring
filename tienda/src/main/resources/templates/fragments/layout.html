@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' - Tienda'">Tienda</title>
+</head>
+<body>
+
+<header th:fragment="navbar">
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/products}">Productos</a>
+
+        <!-- Visible para usuarios autenticados -->
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/pedidos/mis}">Mis pedidos</a>
+            <a th:href="@{/pedidos/nuevo}">Nuevo pedido</a>
+        </span>
+
+        <!-- Gestión de catálogo y pedidos: solo ADMIN o GESTOR -->
+        <span sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">
+            <a th:href="@{/categories}">Categorías</a>
+            <a th:href="@{/brands}">Marcas</a>
+            <a th:href="@{/tags}">Etiquetas</a>
+            <a th:href="@{/pedidos}">Todos los pedidos</a>
+        </span>
+
+        <!-- Administración de usuarios: solo ADMIN -->
+        <span sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/usuarios}">Usuarios</a>
+        </span>
+
+        <!-- Invitados vs sesión iniciada -->
+        <span sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Iniciar sesión</a>
+            <a th:href="@{/registro}">Registro</a>
+        </span>
+
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </nav>
+</header>
+
+<div th:fragment="mensajes">
+    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+</div>
+
+<footer th:fragment="footer">
+    <p>Tienda DAW - Spring Boot SSR</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Categorías')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <h1>Categorías</h1>
+
+    <a th:href="@{/categories/new}" sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">
+        Nueva categoría
+    </a>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cat : ${categories}">
+            <td th:text="${cat.id}">1</td>
+            <td th:text="${cat.name}">Electrónica</td>
+            <td>
+                <a th:href="@{/categories/edit/{id}(id=${cat.id})}"
+                   sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">
+                    Editar
+                </a>
+
+                <form th:action="@{/categories/delete/{id}(id=${cat.id})}"
+                      method="post"
+                      sec:authorize="hasRole('ADMIN')">
+                    <button type="submit">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

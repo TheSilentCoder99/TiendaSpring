@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tag.id != null} ? 'Editar etiqueta' : 'Nueva etiqueta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <h1 th:text="${tag.id != null} ? 'Editar etiqueta' : 'Nueva etiqueta'">Etiqueta</h1>
+    <form th:action="@{/tags/guardar}"
+          th:object="${tag}"
+          method="post">
+        <input type="hidden" th:field="*{id}" th:if="${tag.id != null}">
+
+        <div>
+            <label for="name">Nombre</label>
+            <input id="name" type="text" th:field="*{name}">
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+
+        <button type="submit">Guardar</button>
+        <a th:href="@{/tags}">Cancelar</a>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
