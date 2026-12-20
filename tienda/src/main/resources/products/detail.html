@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${product.name} + ' - Detalle')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <nav aria-label="Ruta de navegación">
+        <a th:href="@{/products}">Volver al catálogo</a>
+    </nav>
+
+    <article>
+        <h1 th:text="${product.name}">Nombre del producto</h1>
+
+        <p th:if="${product.description != null and !#strings.isEmpty(product.description)}"
+           th:text="${product.description}">
+            Descripción del producto.
+        </p>
+
+        <dl>
+            <dt>ID</dt>
+            <dd th:text="${product.id}">1</dd>
+
+            <dt>Precio</dt>
+            <dd><strong th:text="${product.price}">0.00</strong> €</dd>
+
+            <dt>Disponibilidad</dt>
+            <dd>
+                    <span th:if="${product.stock != null and product.stock > 0}"
+                          th:text="'En stock (' + ${product.stock} + ' uds.)'">
+                        En stock
+                    </span>
+                <span th:if="${product.stock == null or product.stock <= 0}">
+                        Agotado
+                    </span>
+            </dd>
+
+            <dt>Categoría</dt>
+            <dd th:text="${product.category != null ? product.category.name : 'Sin categoría'}">
+                Sin categoría
+            </dd>
+
+            <dt>Marca</dt>
+            <dd th:text="${product.brand != null ? product.brand.name : 'Sin marca'}">
+                Sin marca
+            </dd>
+
+            <dt>Etiquetas</dt>
+            <dd>
+                <ul th:if="${product.tags != null and !#lists.isEmpty(product.tags)}">
+                    <li th:each="tag : ${product.tags}" th:text="${tag.name}">Etiqueta</li>
+                </ul>
+                <span th:if="${product.tags == null or #lists.isEmpty(product.tags)}">
+                        Sin etiquetas
+                    </span>
+            </dd>
+        </dl>
+
+        <section sec:authorize="isAuthenticated()">
+            <form th:action="@{/orders/new}" method="get"
+                  th:if="${product.stock != null and product.stock > 0}">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <label for="quantity">Cantidad</label>
+                <input id="quantity" type="number" name="quantity" value="1" min="1"
+                       th:max="${product.stock}">
+                <button type="submit">Comprar / Añadir al pedido</button>
+            </form>
+        </section>
+
+        <section>
+            <a th:href="@{/products/editar/{id}(id=${product.id})}"
+               sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">
+                Editar
+            </a>
+
+            <form th:action="@{/products/eliminar/{id}(id=${product.id})}"
+                  method="post"
+                  sec:authorize="hasRole('ADMIN')">
+                <button type="submit">Eliminar</button>
+            </form>
+        </section>
+    </article>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

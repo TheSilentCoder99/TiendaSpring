@@ -36,20 +36,21 @@ public class ProductController {
                          @RequestParam(required = false) String q,
                          Model model) {
         model.addAttribute("products", productService.buscar(categoryId, q));
+
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("q", q);
         return "products/list";
     }
 
-    @GetMapping("/nuevo")
+    @GetMapping("/new")
     public String formularioNuevo(Model model) {
         model.addAttribute("product", new Product());
         cargarCatalogosFormulario(model);
         return "products/form";
     }
 
-    @PostMapping("/guardar")
+    @PostMapping("/save")
     public String guardar(@Valid @ModelAttribute("product") Product product,
                           BindingResult bindingResult,
                           RedirectAttributes redirectAttributes,
@@ -63,7 +64,7 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    @GetMapping("/editar/{id}")
+    @GetMapping("/edit/{id}")
     public String formularioEditar(@PathVariable Long id, Model model) {
         model.addAttribute("product", productService.findById(id));
 //        Se cargan todos los datos del resto de entidades en model para generar el formulario
@@ -71,7 +72,14 @@ public class ProductController {
         return "products/form";
     }
 
-    @PostMapping("/eliminar/{id}")
+    @GetMapping("/{id}")
+    public String DetalleProducto(@PathVariable Long id, Model model) {
+        model.addAttribute("product", productService.findById(id));
+//      Se cargan todos los datos del resto de entidades en model para generar el formulario
+        return "products/detail";
+    }
+
+    @PostMapping("/delete/{id}")
     public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         productService.delete(id);
         redirectAttributes.addFlashAttribute("mensajeExito", "Producto eliminado correctamente.");
