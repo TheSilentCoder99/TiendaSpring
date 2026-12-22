@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Pedido #' + ${order.id})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <h1 th:text="'Detalle del pedido #' + ${order.id}">Detalle del pedido</h1>
+
+    <dl>
+        <dt>Estado</dt>
+        <dd th:text="${order.status}">PENDIENTE</dd>
+
+        <dt>Fecha</dt>
+        <dd th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</dd>
+
+        <dt sec:authorize="hasRole('ADMIN')">Usuario</dt>
+        <dd sec:authorize="hasRole('ADMIN')"
+            th:text="${order.user != null ? order.user.username : '-'}">-</dd>
+
+        <dt>Total</dt>
+        <dd><strong th:text="${order.total}">0.00</strong> €</dd>
+    </dl>
+
+    <h2>Líneas del pedido</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio unitario</th>
+            <th>Subtotal</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${order.items}">
+            <td th:text="${item.product != null ? item.product.name : '-'}">-</td>
+            <td th:text="${item.quantity}">1</td>
+            <td th:text="${item.unitPrice}">0.00</td>
+            <td th:text="${item.subtotal}">0.00</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/orders/mine}">Volver a mis pedidos</a>
+    <a th:href="@{/orders}" sec:authorize="hasRole('ADMIN')">Ver todos los pedidos</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

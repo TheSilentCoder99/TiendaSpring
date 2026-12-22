@@ -26,7 +26,6 @@ public class AppUserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
-
     public List<AppUser> findAll(){
         return appUserRepository.findAll();
     }

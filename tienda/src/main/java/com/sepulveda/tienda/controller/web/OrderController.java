@@ -3,9 +3,13 @@ package com.sepulveda.tienda.controller.web;
 import com.sepulveda.tienda.dto.ItemPedidoRequest;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Order;
+import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.service.AppUserService;
 import com.sepulveda.tienda.service.OrderService;
 import com.sepulveda.tienda.service.ProductService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,7 +18,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashSet;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Controller
@@ -34,7 +37,12 @@ public class OrderController {
     }
 
     @GetMapping("/nuevo")
-    public String nuevoPedido(Model model) {
+    public String nuevoPedido(Model model, Authentication authentication) {
+
+        if(userService.findByUsername(authentication.getName()) == null || authentication instanceof AnonymousAuthenticationToken)
+        {
+            throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
+        }
         model.addAttribute("products", productService.findAll());
         return "orders/new";
     }
@@ -58,13 +66,24 @@ public class OrderController {
         AppUser usuario = userService.findByUsername(authentication.getName());
 
         model.addAttribute("orders", orderService.findAllByUserId(usuario.getId()));
-        return "orders/list";
+        return "orders/mine";
     }
 
     @GetMapping("/{id}")
-    public String detallePedido(@PathVariable Long id, Model model) {
+    public String detallePedido(@PathVariable Long id, Model model,Authentication authentication) {
+
+        if(authentication.getName() == null || authentication instanceof AnonymousAuthenticationToken){
+            throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
+        }
+
+        AppUser PropietarioPedido = userService.findByUsername(authentication.getName());
+
         Order order = orderService.findbyId(id)
                 .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado: " + id));
+
+        if(!order.getUser().getId().equals(PropietarioPedido.getId())){
+            throw new AccessDeniedException("Acceso denegado. No puedes acceder a este recurso ya que no te pertenece.");
+        }
 
         model.addAttribute("order", order);
         model.addAttribute("total", orderService.calcularTotal(order));
@@ -72,26 +91,40 @@ public class OrderController {
     }
 
     @GetMapping
-    public String todosLosPedidos(Model model) {
-        model.addAttribute("orders", orderService.findAll());
-        return "orders/list";
+    public String todosLosPedidos(Model model, Authentication authentication) {
+
+        if(comprobarAdmin(authentication.getName())){
+
+            model.addAttribute("orders", orderService.findAll());
+            return "orders/list";
+        }
+
+        throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
     }
 
     @PostMapping("/{id}/estado")
     public String cambiarEstado(@PathVariable Long id,
                                 @RequestParam Order.Status status,
-                                RedirectAttributes redirectAttributes) {
+                                RedirectAttributes redirectAttributes, Authentication authentication) {
 
+
+        if(comprobarAdmin(authentication.getName())){
             orderService.cambiarEstado(id, status);
             redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
 
-         return "redirect:/pedidos/" + id;
+            return "redirect:/pedidos/" + id;
+        }
+
+        throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
+
     }
 
     @PostMapping("/{id}/cancelar")
     public String cancelarPedido(@PathVariable Long id,
                                  Authentication authentication,
                                  RedirectAttributes redirectAttributes) {
+
+
         AppUser usuario = userService.findByUsername(authentication.getName());
         orderService.cancelarPedidoPropio(id, usuario.getId());
         redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
@@ -115,5 +148,12 @@ public class OrderController {
             }
         }
         return items;
+    }
+
+    boolean comprobarAdmin(String Username){
+
+        AppUser usuario = userService.findByUsername(Username);
+
+        return usuario.getRoles().contains(Role.RolNombre.ADMIN);
     }
 }

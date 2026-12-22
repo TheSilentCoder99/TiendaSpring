@@ -1,6 +1,7 @@
 package com.sepulveda.tienda.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,6 +60,12 @@ public class WebExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String handleDenied(AccessDeniedException ex, Model model) {
         return poblarError(model, HttpStatus.FORBIDDEN, "Acceso denegado", ex.getMessage());
+    }
+
+    @ExceptionHandler(InsufficientAuthenticationException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String handleUnauthorized(AccessDeniedException ex, Model model) {
+        return poblarError(model, HttpStatus.FORBIDDEN,"Acceso denegado", ex.getMessage());
     }
 
 //    Se asegura de que todos los métodos de control devuelvan los atributos necesarios para generar la vista
