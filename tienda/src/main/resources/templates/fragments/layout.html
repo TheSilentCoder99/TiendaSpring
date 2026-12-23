@@ -29,7 +29,7 @@
 
         <!-- Administración de usuarios: solo ADMIN -->
         <span sec:authorize="hasRole('ADMIN')">
-            <a th:href="@{/admin/usuarios}">Usuarios</a>
+            <a th:href="@{/admin/users}">Usuarios</a>
         </span>
 
         <!-- Invitados vs sesión iniciada -->

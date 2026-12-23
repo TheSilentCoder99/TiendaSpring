@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo pedido')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <h1>Nuevo pedido</h1>
+
+    <form th:action="@{/pedidos/guardar}" method="post">
+        <div th:each="prod : ${products}" th:if="${prod.stock > 0}">
+            <label th:for="${'qty_' + prod.id}"
+                   th:text="${prod.name + ' (' + prod.price + ' € · Stock: ' + prod.stock + ')'}">Producto</label>
+            <input type="number"
+                   min="0"
+                   th:max="${prod.stock}"
+                   th:id="${'qty_' + prod.id}"
+                   th:name="${'qty_' + prod.id}"
+                   th:value="${prod.id == selectedProductId ? selectedQuantity : 0}">
+        </div>
+
+        <button type="submit">Confirmar pedido</button>
+        <a th:href="@{/products}">Seguir comprando</a>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

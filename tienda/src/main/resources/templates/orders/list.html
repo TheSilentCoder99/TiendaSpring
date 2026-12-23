@@ -28,16 +28,16 @@
             <td th:text="${order.status}">PENDIENTE</td>
             <td><strong th:text="${order.total}">0.00</strong> €</td>
             <td>
-                <a th:href="@{/orders/{id}(id=${order.id})}">Ver detalle</a>
+                <a th:href="@{/pedidos/{id}(id=${order.id})}">Ver detalle</a>
 
-                <form th:action="@{/orders/{id}/estado(id=${order.id})}"
+                <form th:action="@{/pedidos/{id}/estado(id=${order.id})}"
                       method="post"
                       sec:authorize="hasRole('ADMIN')">
                     <select name="status">
-                        <option value="PENDIENTE" th:selected="${order.status == 'PENDIENTE'}">PENDIENTE</option>
-                        <option value="ENVIADO" th:selected="${order.status == 'ENVIADO'}">ENVIADO</option>
-                        <option value="ENTREGADO" th:selected="${order.status == 'ENTREGADO'}">ENTREGADO</option>
-                        <option value="CANCELADO" th:selected="${order.status == 'CANCELADO'}">CANCELADO</option>
+                        <option value="PENDING" th:selected="${order.status.name() == 'PENDING'}">Pendiente</option>
+                        <option value="CONFIRMED" th:selected="${order.status.name() == 'CONFIRMED'}">Confirmado</option>
+                        <option value="SHIPPED" th:selected="${order.status.name() == 'SHIPPED'}">Enviado</option>
+                        <option value="CANCELLED" th:selected="${order.status.name() == 'CANCELLED'}">Cancelado</option>
                     </select>
                     <button type="submit">Actualizar</button>
                 </form>

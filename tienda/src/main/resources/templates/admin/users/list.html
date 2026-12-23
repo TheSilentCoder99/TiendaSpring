@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Gestión de usuarios')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <h1>Usuarios (Administración)</h1>
+
+    <a th:href="@{/admin/users/new}">Nuevo usuario</a>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}">1</td>
+            <td th:text="${u.username}">alan</td>
+            <td th:text="${u.email}">alan@ejemplo.es</td>
+            <td>
+                        <span th:each="role, iter : ${u.roles}">
+                            <span th:text="${role.name}">ROLE_USER</span><span th:if="${!iter.last}">, </span>
+                        </span>
+            </td>
+            <td th:text="${u.enabled} ? 'Activo' : 'Deshabilitado'">Activo</td>
+            <td>
+                <a th:href="@{/admin/users/{id}/edit(id=${u.id})}">Editar</a>
+
+                <form th:action="@{/admin/users/{id}/activate(id=${u.id})}"
+                      method="post">
+                    <button type="submit" th:text="${u.enabled ? 'Desactivar' : 'Activar'}">Cambiar estado</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,6 +1,7 @@
 package com.sepulveda.tienda.controller.web;
 
 import com.sepulveda.tienda.dto.ItemPedidoRequest;
+import com.sepulveda.tienda.exception.InsufficientStockException;
 import com.sepulveda.tienda.model.AppUser;
 import com.sepulveda.tienda.model.Order;
 import com.sepulveda.tienda.model.Role;
@@ -37,63 +38,80 @@ public class OrderController {
     }
 
     @GetMapping("/nuevo")
-    public String nuevoPedido(Model model, Authentication authentication) {
+    public String nuevoPedido(@RequestParam(required = false) Long productId,
+                              @RequestParam(required = false, defaultValue = "1") Integer quantity,
+                              Model model,
+                              Authentication authentication) {
 
-        if(userService.findByUsername(authentication.getName()) == null || authentication instanceof AnonymousAuthenticationToken)
-        {
+        if (!comprobarSesion(authentication)) {
             throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
         }
         model.addAttribute("products", productService.findAll());
+        model.addAttribute("selectedProductId", productId);
+        model.addAttribute("selectedQuantity", quantity == null || quantity < 1 ? 1 : quantity);
         return "orders/new";
     }
 
     @PostMapping("/guardar")
-    public String guardarPedido(@RequestParam(required = false) Map<String, String> allParams,Authentication authentication, RedirectAttributes redirectAttributes) {
+    public String guardarPedido(@RequestParam(required = false) Map<String, String> allParams, Authentication authentication, RedirectAttributes redirectAttributes) {
+
+        if(comprobarSesion(authentication)){
 
 //        nombre de usuario obtenido a través de los datos de autenticación
         AppUser usuario = userService.findByUsername(authentication.getName());
 
-        Set<ItemPedidoRequest> items = extraerItemsSolicitados(allParams);
-
-        orderService.create(usuario.getId(), items);
+        try {
+            Set<ItemPedidoRequest> items = this.extraerItemsSolicitados(allParams);
+            orderService.create(usuario.getId(), items);
+        } catch (IllegalArgumentException | InsufficientStockException ex) {
+            redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
+            return "redirect:/pedidos/nuevo";
+        }
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Pedido creado correctamente.");
         return "redirect:/pedidos/mis";
+        }
+
+        throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
     }
+
 
     @GetMapping("/mis")
     public String misPedidos(Authentication authentication, Model model) {
-        AppUser usuario = userService.findByUsername(authentication.getName());
 
-        model.addAttribute("orders", orderService.findAllByUserId(usuario.getId()));
-        return "orders/mine";
+        if (comprobarSesion(authentication)) {
+
+            AppUser usuario = userService.findByUsername(authentication.getName());
+
+            model.addAttribute("orders", orderService.findAllByUserId(usuario.getId()));
+            return "orders/mine";
+        }
+
+        throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
     }
 
     @GetMapping("/{id}")
-    public String detallePedido(@PathVariable Long id, Model model,Authentication authentication) {
+    public String detallePedido(@PathVariable Long id, Model model, Authentication authentication) {
 
-        if(authentication.getName() == null || authentication instanceof AnonymousAuthenticationToken){
-            throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
-        }
+        Order order = orderService.findById(id);
 
         AppUser PropietarioPedido = userService.findByUsername(authentication.getName());
 
-        Order order = orderService.findbyId(id)
-                .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado: " + id));
+        if((comprobarAdmin(authentication.getName()) || order.getUser().getId().equals(PropietarioPedido.getId()))){
 
-        if(!order.getUser().getId().equals(PropietarioPedido.getId())){
-            throw new AccessDeniedException("Acceso denegado. No puedes acceder a este recurso ya que no te pertenece.");
+            model.addAttribute("order", order);
+            model.addAttribute("total", orderService.calcularTotal(order));
+            return "orders/detail";
         }
 
-        model.addAttribute("order", order);
-        model.addAttribute("total", orderService.calcularTotal(order));
-        return "orders/detail";
+        throw new AccessDeniedException("Acceso denegado. No puedes acceder a este recurso ya que no te pertenece.");
+
     }
 
     @GetMapping
     public String todosLosPedidos(Model model, Authentication authentication) {
 
-        if(comprobarAdmin(authentication.getName())){
+        if (comprobarAdmin(authentication.getName())) {
 
             model.addAttribute("orders", orderService.findAll());
             return "orders/list";
@@ -107,8 +125,10 @@ public class OrderController {
                                 @RequestParam Order.Status status,
                                 RedirectAttributes redirectAttributes, Authentication authentication) {
 
+        AppUser isAdmin = userService.findByUsername(authentication.getName());
 
-        if(comprobarAdmin(authentication.getName())){
+        if (comprobarSesion(authentication) && isAdmin.getRoles().contains(Role.RolNombre.ADMIN) ) {
+
             orderService.cambiarEstado(id, status);
             redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
 
@@ -116,7 +136,6 @@ public class OrderController {
         }
 
         throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
-
     }
 
     @PostMapping("/{id}/cancelar")
@@ -124,15 +143,22 @@ public class OrderController {
                                  Authentication authentication,
                                  RedirectAttributes redirectAttributes) {
 
+        if (comprobarSesion(authentication)) {
+            AppUser usuario = userService.findByUsername(authentication.getName());
+            try {
+                orderService.cancelarPedidoPropio(id, usuario.getId());
+                redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
+            } catch (IllegalStateException ex) {
+                redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
+            }
+            return "redirect:/pedidos/mis";
+        }
 
-        AppUser usuario = userService.findByUsername(authentication.getName());
-        orderService.cancelarPedidoPropio(id, usuario.getId());
-        redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
-
-        return "redirect:/pedidos/mis";
+        throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
     }
 
     private Set<ItemPedidoRequest> extraerItemsSolicitados(Map<String, String> allParams) {
+
         Set<ItemPedidoRequest> items = new HashSet<>();
         if (allParams == null) {
             return items;
@@ -140,8 +166,17 @@ public class OrderController {
         // Esperamos inputs con nombre tipo "qty_<productId>" en el formulario HTML
         for (Map.Entry<String, String> entry : allParams.entrySet()) {
             if (entry.getKey().startsWith("qty_") && entry.getValue() != null && !entry.getValue().isBlank()) {
-                Long productId = Long.parseLong(entry.getKey().substring(4));
-                int cantidad = Integer.parseInt(entry.getValue().trim());
+                Long productId;
+                int cantidad;
+                try {
+                    productId = Long.parseLong(entry.getKey().substring(4));
+                    cantidad = Integer.parseInt(entry.getValue().trim());
+                } catch (NumberFormatException ex) {
+                    throw new IllegalArgumentException("El producto o la cantidad no son válidos.", ex);
+                }
+                if (cantidad < 0) {
+                    throw new IllegalArgumentException("La cantidad no puede ser negativa.");
+                }
                 if (cantidad > 0) {
                     items.add(new ItemPedidoRequest(productId, cantidad));
                 }
@@ -150,10 +185,17 @@ public class OrderController {
         return items;
     }
 
-    boolean comprobarAdmin(String Username){
-
+    public boolean comprobarAdmin(String Username) {
         AppUser usuario = userService.findByUsername(Username);
 
+        if (usuario == null || usuario.getRoles() == null) {
+            return false;
+        }
         return usuario.getRoles().contains(Role.RolNombre.ADMIN);
     }
+
+    public boolean comprobarSesion(Authentication auth) {
+        return (auth != null && auth.isAuthenticated()) && !(auth instanceof AnonymousAuthenticationToken);
+    }
+
 }

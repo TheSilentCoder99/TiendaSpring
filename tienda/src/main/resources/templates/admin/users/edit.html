@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Editar usuario')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+
+<main>
+    <h1 th:text="'Editar usuario #' + ${userId}">Editar usuario</h1>
+
+    <form th:action="@{/admin/users/{id}/save(id=${userId})}"
+          th:object="${userForm}"
+          method="post">
+
+        <div>
+            <label for="username">Nombre de usuario</label>
+            <input id="username" type="text" th:field="*{username}" required>
+            <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+
+        <div>
+            <label for="email">Correo electrónico</label>
+            <input id="email" type="email" th:field="*{email}" required>
+            <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+
+        <div>
+            <label for="password">Nueva contraseña (opcional; déjala vacía para mantener la actual)</label>
+            <input id="password" type="password" th:field="*{password}">
+            <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <div>
+            <input id="enabled" type="checkbox" th:field="*{enabled}">
+            <label for="enabled">Cuenta activa</label>
+        </div>
+
+        <div>
+            <label>Roles</label>
+            <div th:each="role : ${allRoles}">
+                <input type="checkbox"
+                       th:id="${'edit_role_' + role.id}"
+                       th:value="${role.name}"
+                       th:field="*{roleIds}">
+                <label th:for="${'edit_role_' + role.id}" th:text="${role.name}">ROLE_USER</label>
+            </div>
+            <span th:if="${#fields.hasErrors('roleIds')}" th:errors="*{roleIds}"></span>
+        </div>
+
+        <button type="submit">Guardar cambios</button>
+        <a th:href="@{/admin/users}">Cancelar</a>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

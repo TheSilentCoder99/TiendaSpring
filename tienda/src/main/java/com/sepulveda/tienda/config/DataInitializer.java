@@ -8,12 +8,12 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -27,6 +27,15 @@ public class DataInitializer implements CommandLineRunner {
     private final OrderRepository orderRepository;
     private final PasswordEncoder passwordEncoder;
     private final OrderService orderService;
+
+    @Value("${app.seed.admin-password:}")
+    private String adminPassword;
+
+    @Value("${app.seed.manager-password:}")
+    private String managerPassword;
+
+    @Value("${app.seed.customer-password:}")
+    private String customerPassword;
 
 //    En esta clase puedo crear datos antes de que empiece la app
     public DataInitializer(RoleRepository roleRepository,
@@ -51,16 +60,19 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        // Evita duplicar datos si ya hay roles o usuarios cargados
-        if (roleRepository.count() > 0 || appUserRepository.count() > 0) {
-            return;
-        }
 //        En run declaro todos los métodos que mas tarde creo debajo. Se van a iniciar y van a crear datos antes de que empiece la app.
 
-        // 1. Roles y usuarios con contraseña cifrada mediante BCrypt
-
-        List<Role> roles = crearRoles();
+        // 1. Roles y cuentas opcionales con contraseñas externas cifradas mediante BCrypt
+        List<Role> roles = roleRepository.count() == 0
+                ? crearRoles()
+                : List.of(obtenerRol(Role.RolNombre.ADMIN), obtenerRol(Role.RolNombre.GESTOR), obtenerRol(Role.RolNombre.CLIENTE));
         AppUser cliente = crearUsuarios(roles);
+
+        // No volver a insertar el catálogo si ya hay datos.
+        if (categoryRepository.count() > 0 || brandRepository.count() > 0
+                || tagRepository.count() > 0 || productRepository.count() > 0) {
+            return;
+        }
 
         // 2. Categorías, marcas y etiquetas
         List<Category> categorias = crearCategorias();
@@ -71,7 +83,9 @@ public class DataInitializer implements CommandLineRunner {
         List<Product> productos = crearProductos(categorias, marcas, etiquetas);
 
         // 4. Pedidos de ejemplo para el usuario "cliente"
-        crearPedidosEjemplo(cliente, productos);
+        if (cliente != null) {
+            crearPedidosEjemplo(cliente, productos);
+        }
     }
 
 
@@ -89,31 +103,47 @@ public class DataInitializer implements CommandLineRunner {
         return roleRepository.saveAll(List.of(rolAdmin, rolGestor, rolCliente));
     }
 
+    private Role obtenerRol(Role.RolNombre nombre) {
+        return roleRepository.findByName(nombre)
+                .orElseThrow(() -> new IllegalStateException("Falta el rol " + nombre + " en la base de datos."));
+    }
+
     private AppUser crearUsuarios(List<Role> roles) {
         Role rolAdmin = roles.get(0);
         Role rolGestor = roles.get(1);
         Role rolCliente = roles.get(2);
 
-        AppUser admin = new AppUser();
-        admin.setUsername("admin");
-        admin.setEmail("admin@tienda.local");
-        admin.setPassword(passwordEncoder.encode("password"));
-        admin.setRoles(new HashSet<>(Set.of(rolAdmin)));
+        List<AppUser> users = new java.util.ArrayList<>();
+        if (adminPassword != null && !adminPassword.isBlank()
+                && appUserRepository.findByUsername("admin").isEmpty()) {
+            users.add(crearUsuario("admin", "admin@tienda.local", adminPassword, rolAdmin));
+        }
+        if (managerPassword != null && !managerPassword.isBlank()
+                && appUserRepository.findByUsername("gestor").isEmpty()) {
+            users.add(crearUsuario("gestor", "gestor@tienda.local", managerPassword, rolGestor));
+        }
 
-        AppUser gestor = new AppUser();
-        gestor.setUsername("gestor");
-        gestor.setEmail("gestor@tienda.local");
-        gestor.setPassword(passwordEncoder.encode("password"));
-        gestor.setRoles(new HashSet<>(Set.of(rolGestor)));
-
-        AppUser cliente = new AppUser();
-        cliente.setUsername("cliente");
-        cliente.setEmail("cliente@tienda.local");
-        cliente.setPassword(passwordEncoder.encode("password"));
-        cliente.setRoles(new HashSet<>(Set.of(rolCliente)));
-
-        appUserRepository.saveAll(List.of(admin, gestor, cliente));
+        AppUser cliente = appUserRepository.findByUsername("cliente").orElse(null);
+        if (customerPassword != null && !customerPassword.isBlank() && cliente == null) {
+            cliente = crearUsuario("cliente", "cliente@tienda.local", customerPassword, rolCliente);
+            users.add(cliente);
+        }
+        if (!users.isEmpty()) {
+            appUserRepository.saveAll(users);
+        }
         return cliente;
+    }
+
+    private AppUser crearUsuario(String username, String email, String rawPassword, Role role) {
+        if (rawPassword.length() < 6) {
+            throw new IllegalStateException("La contraseña configurada para " + username + " debe tener al menos 6 caracteres.");
+        }
+        AppUser user = new AppUser();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setRoles(new HashSet<>(Set.of(role)));
+        return user;
     }
 
     private List<Category> crearCategorias() {
@@ -223,20 +253,18 @@ public class DataInitializer implements CommandLineRunner {
 
 //        Reutilizo lógica implementada en el service para crear un pedido y crearle y añadirle líneas de pedido
 
-        int indiceAleatorio = ThreadLocalRandom.current().nextInt(productos.size());
-
         Order pedido1 = orderService.create(
                 cliente.getId(),
                 Set.of(
-                        new ItemPedidoRequest(productos.get(indiceAleatorio).getId(), 5),
-                        new ItemPedidoRequest(productos.get(indiceAleatorio).getId(), 3)
+                        new ItemPedidoRequest(productos.get(0).getId(), 5),
+                        new ItemPedidoRequest(productos.get(0).getId(), 3)
                 )
         );
 
         Order pedido2 = orderService.create(
                 cliente.getId(),
                 Set.of(
-                        new ItemPedidoRequest(productos.get(indiceAleatorio).getId(), 8)
+                        new ItemPedidoRequest(productos.get(0).getId(), 8)
                 )
         );
         pedido2.setStatus(Order.Status.CONFIRMED);

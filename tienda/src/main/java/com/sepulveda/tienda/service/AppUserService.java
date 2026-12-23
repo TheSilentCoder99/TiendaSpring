@@ -1,5 +1,7 @@
 package com.sepulveda.tienda.service;
 
+import com.sepulveda.tienda.dto.AdminUserEditForm;
+
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
 import com.sepulveda.tienda.exception.UserAlreadyExistsException;
 import com.sepulveda.tienda.exception.UserNotFoundException;
@@ -9,13 +11,11 @@ import com.sepulveda.tienda.repository.AppUserRepository;
 import com.sepulveda.tienda.repository.RoleRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -40,7 +40,7 @@ public class AppUserService {
     }
 
     //    Comprobar si el usuario está activo o no
-    public boolean isEnabled(String id){
+    public boolean isEnabled(Long id){
         return appUserRepository.existsByIdAndEnabledTrue(id);
     }
 
@@ -63,6 +63,37 @@ public class AppUserService {
         user.getRoles().clear();
         user.getRoles().add(rolCliente);
 
+        return appUserRepository.save(user);
+    }
+
+    @Transactional
+    public AppUser updateAdminUser(Long userId, AdminUserEditForm form) {
+        AppUser user = appUserRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("El usuario buscado no se encuentra"));
+
+        if (appUserRepository.existsByUsernameAndIdNot(form.getUsername(), userId)) {
+            throw new UserAlreadyExistsException("El nombre de usuario elegido ya existe");
+        }
+        if (appUserRepository.existsByEmailAndIdNot(form.getEmail(), userId)) {
+            throw new UserAlreadyExistsException("El email ya está registrado.");
+        }
+
+        user.setUsername(form.getUsername());
+        user.setEmail(form.getEmail());
+        user.setEnabled(form.isEnabled());
+        if (form.getPassword() != null && !form.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(form.getPassword()));
+        }
+
+        Set<Role> newRoles = new HashSet<>();
+        if (form.getRoleIds() != null) {
+            for (Role.RolNombre roleName : form.getRoleIds()) {
+                Role role = roleRepository.findByName(roleName)
+                        .orElseThrow(() -> new IllegalStateException("El rol " + roleName + " no existe en la base de datos."));
+                newRoles.add(role);
+            }
+        }
+        user.setRoles(newRoles);
         return appUserRepository.save(user);
     }
 

@@ -32,6 +32,11 @@
             <td><strong th:text="${order.total}">0.00</strong> €</td>
             <td>
                 <a th:href="@{/pedidos/{id}(id=${order.id})}">Ver detalle</a>
+                <form th:if="${order.status.name() == 'PENDING'}"
+                      th:action="@{/pedidos/{id}/cancelar(id=${order.id})}"
+                      method="post">
+                    <button type="submit">Cancelar pedido</button>
+                </form>
             </td>
         </tr>
         </tbody>

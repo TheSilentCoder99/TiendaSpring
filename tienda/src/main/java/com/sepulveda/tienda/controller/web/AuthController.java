@@ -23,13 +23,13 @@ public class AuthController {
 
     @GetMapping("/login")
     public String login() {
-        return "templates/auth/login";
+        return "auth/login";
     }
 
     @GetMapping("/registro")
     public String formularioRegistro(Model model) {
-        model.addAttribute("user", new AppUser());
-        return "templates/auth/registro";
+        model.addAttribute("usuario", new AppUser());
+        return "auth/registro";
     }
 
     @PostMapping("/registro")
@@ -38,13 +38,13 @@ public class AuthController {
                                    RedirectAttributes redirectAttributes,
                                    Model model) {
         if (bindingResult.hasErrors()) {
-            return "templates/auth/registro";
+            return "auth/registro";
         }
         try {
             userService.register(user);
         } catch (UserAlreadyExistsException ex) {
             model.addAttribute("errorRegistro", ex.getMessage());
-            return "templates/auth/registro";
+            return "auth/registro";
         }
         redirectAttributes.addFlashAttribute("mensajeExito", "Registro completado. Ya puedes iniciar sesión.");
         return "redirect:/login";
@@ -53,6 +53,6 @@ public class AuthController {
 //    El POST /login real lo procesa Spring Security cuando configures formLogin
     @GetMapping("/acceso-denegado")
     public String accesoDenegado() {
-        return "templates/custom-error";
+        return "custom-error";
     }
 }

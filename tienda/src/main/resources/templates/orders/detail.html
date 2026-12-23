@@ -44,8 +44,8 @@
         </tbody>
     </table>
 
-    <a th:href="@{/orders/mine}">Volver a mis pedidos</a>
-    <a th:href="@{/orders}" sec:authorize="hasRole('ADMIN')">Ver todos los pedidos</a>
+    <a th:href="@{/pedidos/mis}">Volver a mis pedidos</a>
+    <a th:href="@{/pedidos}" sec:authorize="hasRole('ADMIN')">Ver todos los pedidos</a>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

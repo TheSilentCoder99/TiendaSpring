@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,5 +52,12 @@ public class Order {
         items.add(item);
 //        Estas líneas de pedido pertenecen a este pedido
         item.setOrder(this); // sincroniza el lado propietario
+    }
+
+    @Transient
+    public BigDecimal getTotal() {
+        return items.stream()
+                .map(OrderItem::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

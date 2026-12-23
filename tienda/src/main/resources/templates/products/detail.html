@@ -59,7 +59,7 @@
         </dl>
 
         <section sec:authorize="isAuthenticated()">
-            <form th:action="@{/orders/new}" method="get"
+            <form th:action="@{/pedidos/nuevo}" method="get"
                   th:if="${product.stock != null and product.stock > 0}">
                 <input type="hidden" name="productId" th:value="${product.id}">
                 <label for="quantity">Cantidad</label>
