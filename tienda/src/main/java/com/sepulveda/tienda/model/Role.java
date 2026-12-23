@@ -33,5 +33,4 @@ public class Role {
 
     @ManyToMany(mappedBy = "roles")
     private List<AppUser> AppUsers;
-
 }
