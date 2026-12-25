@@ -40,12 +40,8 @@ public class OrderController {
     @GetMapping("/nuevo")
     public String nuevoPedido(@RequestParam(required = false) Long productId,
                               @RequestParam(required = false, defaultValue = "1") Integer quantity,
-                              Model model,
-                              Authentication authentication) {
+                              Model model) {
 
-        if (!comprobarSesion(authentication)) {
-            throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
-        }
         model.addAttribute("products", productService.findAll());
         model.addAttribute("selectedProductId", productId);
         model.addAttribute("selectedQuantity", quantity == null || quantity < 1 ? 1 : quantity);
@@ -79,16 +75,10 @@ public class OrderController {
     @GetMapping("/mis")
     public String misPedidos(Authentication authentication, Model model) {
 
-        if (comprobarSesion(authentication)) {
-
-            AppUser usuario = userService.findByUsername(authentication.getName());
-
+        AppUser usuario = userService.findByUsername(authentication.getName());
             model.addAttribute("orders", orderService.findAllByUserId(usuario.getId()));
             return "orders/mine";
         }
-
-        throw new InsufficientAuthenticationException("Acceso denegado. Debes registrarte o iniciar sesión.");
-    }
 
     @GetMapping("/{id}")
     public String detallePedido(@PathVariable Long id, Model model, Authentication authentication) {
@@ -97,6 +87,7 @@ public class OrderController {
 
         AppUser PropietarioPedido = userService.findByUsername(authentication.getName());
 
+//        Solo pueden ver el detalle de un pedido los administradores y los propietarios del pedido
         if((comprobarAdmin(authentication.getName()) || order.getUser().getId().equals(PropietarioPedido.getId()))){
 
             model.addAttribute("order", order);
@@ -111,13 +102,8 @@ public class OrderController {
     @GetMapping
     public String todosLosPedidos(Model model, Authentication authentication) {
 
-        if (comprobarAdmin(authentication.getName())) {
-
             model.addAttribute("orders", orderService.findAll());
             return "orders/list";
-        }
-
-        throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
     }
 
     @PostMapping("/{id}/estado")
@@ -125,17 +111,10 @@ public class OrderController {
                                 @RequestParam Order.Status status,
                                 RedirectAttributes redirectAttributes, Authentication authentication) {
 
-        AppUser isAdmin = userService.findByUsername(authentication.getName());
-
-        if (comprobarSesion(authentication) && isAdmin.getRoles().contains(Role.RolNombre.ADMIN) ) {
-
             orderService.cambiarEstado(id, status);
             redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
 
             return "redirect:/pedidos/" + id;
-        }
-
-        throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
     }
 
     @PostMapping("/{id}/cancelar")
@@ -143,10 +122,10 @@ public class OrderController {
                                  Authentication authentication,
                                  RedirectAttributes redirectAttributes) {
 
-        if (comprobarSesion(authentication)) {
-            AppUser usuario = userService.findByUsername(authentication.getName());
+//        Se comprueba que el pedido pertenezca al usuario o que sea administrador para poder eliminarlo.
+        if ((userService.findByUsername(authentication.getName()).getId().equals(orderService.findById(id).getUser().getId()) || comprobarAdmin(authentication.getName())) && orderService.findById(id).getStatus().equals(Order.Status.PENDING)) {
             try {
-                orderService.cancelarPedidoPropio(id, usuario.getId());
+                orderService.cancelarPedidoPropio(id, userService.findByUsername(authentication.getName()).getId());
                 redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
             } catch (IllegalStateException ex) {
                 redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());

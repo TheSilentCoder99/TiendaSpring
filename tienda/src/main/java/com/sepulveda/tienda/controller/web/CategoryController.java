@@ -27,13 +27,13 @@ public class CategoryController {
         return "categories/list";
     }
 
-    @GetMapping("/new")
+    @GetMapping("/nuevo")
     public String mostrarFormularioNuevo(Model model) {
         model.addAttribute("category", new Category());
         return "categories/form";
     }
 
-    @PostMapping("/save")
+    @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("category") Category category,
                           BindingResult bindingResult,
                           RedirectAttributes redirectAttributes,
@@ -46,7 +46,7 @@ public class CategoryController {
         return "redirect:/categories";
     }
 
-    @GetMapping("/edit/{id}")
+    @GetMapping("/editar/{id}")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
         model.addAttribute("category", categoryService.findById(id));
         return "categories/form";

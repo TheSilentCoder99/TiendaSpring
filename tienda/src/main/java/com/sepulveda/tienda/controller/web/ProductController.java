@@ -43,14 +43,14 @@ public class ProductController {
         return "products/list";
     }
 
-    @GetMapping("/new")
+    @GetMapping("/nuevo")
     public String formularioNuevo(Model model) {
         model.addAttribute("product", new Product());
         cargarCatalogosFormulario(model);
         return "products/form";
     }
 
-    @PostMapping("/save")
+    @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("product") Product product,
                           BindingResult bindingResult,
                           RedirectAttributes redirectAttributes,
@@ -64,7 +64,7 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    @GetMapping("/edit/{id}")
+    @GetMapping("/editar/{id}")
     public String formularioEditar(@PathVariable Long id, Model model) {
         model.addAttribute("product", productService.findById(id));
 //        Se cargan todos los datos del resto de entidades en model para generar el formulario
@@ -79,7 +79,7 @@ public class ProductController {
         return "products/detail";
     }
 
-    @PostMapping("/delete/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         productService.delete(id);
         redirectAttributes.addFlashAttribute("mensajeExito", "Producto eliminado correctamente.");
