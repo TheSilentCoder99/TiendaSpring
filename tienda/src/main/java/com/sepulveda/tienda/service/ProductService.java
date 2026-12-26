@@ -39,21 +39,44 @@ public class ProductService {
         productRepository.delete(productoABorrar);
     }
 
-    public List<Product> buscar(Long categoryId, String q) {
+    public List<Product> buscar(Long brandId, Long categoryId, String q) {
+
         boolean tieneCategoria = categoryId != null;
+        boolean tieneMarca = brandId != null;
         boolean tieneTexto = q != null && !q.trim().isEmpty();
 
-//        Dependiendo de lo que ingrese el usuario, se hace una búsqueda u otra
-        if (tieneCategoria && tieneTexto) {
-            return productRepository.findByCategoryIdAndNameContainingIgnoreCase(categoryId, q.trim());
+        if (tieneMarca && tieneCategoria && tieneTexto) {
+            return productRepository
+                    .findByBrandIdAndCategoryIdAndNameContainingIgnoreCase(
+                            brandId, categoryId, q.trim());
         }
+
+        if (tieneMarca && tieneCategoria) {
+            return productRepository.findByBrandIdAndCategoryId(brandId, categoryId);
+        }
+
+        if (tieneMarca && tieneTexto) {
+            return productRepository.findByBrandIdAndNameContainingIgnoreCase(
+                    brandId, q.trim());
+        }
+
+        if (tieneCategoria && tieneTexto) {
+            return productRepository.findByCategoryIdAndNameContainingIgnoreCase(
+                    categoryId, q.trim());
+        }
+
+        if (tieneMarca) {
+            return productRepository.findByBrandId(brandId);
+        }
+
         if (tieneCategoria) {
             return productRepository.findByCategoryId(categoryId);
         }
+
         if (tieneTexto) {
             return productRepository.findByNameContainingIgnoreCase(q.trim());
         }
-//        Si todas las búsquedas son false o no se busca nada, se muestran todos
+
         return productRepository.findAll();
     }
 }

@@ -81,6 +81,10 @@ La primera vez que se inicia con el catálogo vacío, se cargan algunos producto
 
 Las páginas de gestión y pedidos requieren iniciar sesión y los permisos dependen del rol asignado.
 
+## Pruebas de API con Postman
+
+La colección de Postman está en `postman/Tienda API.postman_collection.json`. Incluye pruebas de los endpoints REST bajo `/api`, validaciones de las respuestas JSON, filtros del catálogo y casos de recursos inexistentes. Para importarla y ejecutarla, consulta `postman/README.md`.
+
 ## Estructura del proyecto
 
 - `src/main/java`: aplicación Java, configuración, controladores, servicios, modelos y repositorios.

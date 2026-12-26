@@ -1,0 +1,443 @@
+{
+  "info": {
+    "_postman_id": "38ab83d0-216c-42d7-8355-78c70bc1c7d0",
+    "name": "Tienda - API REST",
+    "description": "Pruebas de contrato para las operaciones REST de consulta bajo /api. Requiere la aplicación en ejecución y datos de catálogo disponibles.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "brandId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productSearch",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Categorías",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Devuelve una lista JSON no vacía de categorías', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "    const categories = pm.response.json();",
+                  "    pm.expect(categories).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(categories[0]).to.have.property('id');",
+                  "    pm.expect(categories[0]).to.have.property('name').that.is.a('string');",
+                  "    pm.collectionVariables.set('categoryId', categories[0].id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar categoría por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('El detalle corresponde al ID solicitado', function () {",
+                  "    const category = pm.response.json();",
+                  "    pm.expect(String(category.id)).to.eql(pm.collectionVariables.get('categoryId'));",
+                  "    pm.expect(category.name).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos de una categoría",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories/categories/{{categoryId}}/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Devuelve productos pertenecientes a la categoría solicitada', function () {",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.be.an('array');",
+                  "    products.forEach(function (product) {",
+                  "      pm.expect(String(product.category.id)).to.eql(pm.collectionVariables.get('categoryId'));",
+                  "    });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categoría inexistente devuelve 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories/9223372036854775807"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Una categoría inexistente responde 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categoría no numérica devuelve 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories/no-es-un-id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Un ID con formato inválido responde 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marcas y etiquetas",
+      "item": [
+        {
+          "name": "Listar marcas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/brands"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Devuelve marcas con ID, nombre y país', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "    const brands = pm.response.json();",
+                  "    pm.expect(brands).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(brands[0]).to.have.property('id');",
+                  "    pm.expect(brands[0]).to.have.property('name').that.is.a('string');",
+                  "    pm.expect(brands[0]).to.have.property('country').that.is.a('string');",
+                  "    pm.collectionVariables.set('brandId', brands[0].id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar etiquetas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tags"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Devuelve etiquetas con ID y nombre', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "    const tags = pm.response.json();",
+                  "    pm.expect(tags).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(tags[0]).to.have.property('id');",
+                  "    pm.expect(tags[0]).to.have.property('name').that.is.a('string');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Devuelve productos con precio, stock, categoría y marca', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.be.an('array').that.is.not.empty;",
+                  "    const product = products[0];",
+                  "    pm.expect(product).to.have.property('id');",
+                  "    pm.expect(product).to.have.property('name').that.is.a('string');",
+                  "    pm.expect(Number(product.price)).to.be.above(0);",
+                  "    pm.expect(Number(product.stock)).to.be.at.least(0);",
+                  "    pm.expect(product.category).to.have.property('id');",
+                  "    pm.expect(product.brand).to.have.property('id');",
+                  "    pm.collectionVariables.set('productId', product.id);",
+                  "    pm.collectionVariables.set('productSearch', product.name);",
+                  "    pm.collectionVariables.set('categoryId', product.category.id);",
+                  "    pm.collectionVariables.set('brandId', product.brand.id);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar productos por categoría",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?categoryId={{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Todos los productos pertenecen a la categoría filtrada', function () {",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.be.an('array').that.is.not.empty;",
+                  "    products.forEach(function (product) { pm.expect(String(product.category.id)).to.eql(pm.collectionVariables.get('categoryId')); });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar productos por marca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?brandId={{brandId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Todos los productos pertenecen a la marca filtrada', function () {",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.be.an('array').that.is.not.empty;",
+                  "    products.forEach(function (product) { pm.expect(String(product.brand.id)).to.eql(pm.collectionVariables.get('brandId')); });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar productos por texto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?q={{productSearch}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Los resultados contienen el texto buscado sin distinguir mayúsculas', function () {",
+                  "    const products = pm.response.json();",
+                  "    const query = pm.collectionVariables.get('productSearch').toLowerCase();",
+                  "    pm.expect(products).to.be.an('array').that.is.not.empty;",
+                  "    products.forEach(function (product) { pm.expect(product.name.toLowerCase()).to.include(query); });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar por categoría, marca y texto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?categoryId={{categoryId}}&brandId={{brandId}}&q={{productSearch}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Los resultados respetan los tres filtros', function () {",
+                  "    const products = pm.response.json();",
+                  "    const query = pm.collectionVariables.get('productSearch').toLowerCase();",
+                  "    pm.expect(products).to.be.an('array').that.is.not.empty;",
+                  "    products.forEach(function (product) {",
+                  "      pm.expect(String(product.category.id)).to.eql(pm.collectionVariables.get('categoryId'));",
+                  "      pm.expect(String(product.brand.id)).to.eql(pm.collectionVariables.get('brandId'));",
+                  "      pm.expect(product.name.toLowerCase()).to.include(query);",
+                  "    });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('El detalle corresponde al producto solicitado', function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(String(product.id)).to.eql(pm.collectionVariables.get('productId'));",
+                  "    pm.expect(product.name).to.be.a('string').and.not.empty;",
+                  "    pm.expect(Number(product.price)).to.be.above(0);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Producto inexistente devuelve 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/9223372036854775807"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Un producto inexistente responde 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtro con ID no numérico devuelve 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?categoryId=texto"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Un filtro con ID no numérico responde 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

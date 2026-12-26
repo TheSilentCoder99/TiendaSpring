@@ -32,10 +32,11 @@ public class ProductController {
     }
 
     @GetMapping
-    public String listar(@RequestParam(required = false) Long categoryId,
+    public String listar(@RequestParam(required = false) Long brandId,
+                         @RequestParam(required = false) Long categoryId,
                          @RequestParam(required = false) String q,
                          Model model) {
-        model.addAttribute("products", productService.buscar(categoryId, q));
+        model.addAttribute("products", productService.buscar(brandId,categoryId, q));
 
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("selectedCategoryId", categoryId);

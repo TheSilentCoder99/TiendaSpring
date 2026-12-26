@@ -13,6 +13,8 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
 
     List<Product> findByCategoryId(Long categoryId);
 
+    List<Product> findByBrandId(Long brandId);
+
     //Pregunta si hay algún producto que pertenezca a una categoría/marca/etiqueta concreta
     //En SQL-> SELECT EXISTS (SELECT 1 FROM products WHERE category_id = ?)
 
@@ -26,6 +28,10 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
 
     List<Product> findByCategoryIdAndNameContainingIgnoreCase(Long categoryId, String busqueda);
 
-    List<Product> findByBrandId(Long brandId);
+    List<Product> findByBrandIdAndNameContainingIgnoreCase(Long brandId, String busqueda);
+
+    List<Product> findByBrandIdAndCategoryIdAndNameContainingIgnoreCase(Long brandId,Long categoryId, String busqueda);
+
+    List<Product> findByBrandIdAndCategoryId (Long brandId,Long categoryId);
 
 }
