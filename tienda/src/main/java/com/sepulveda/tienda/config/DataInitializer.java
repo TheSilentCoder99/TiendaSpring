@@ -5,7 +5,6 @@ import com.sepulveda.tienda.model.*;
 import com.sepulveda.tienda.repository.*;
 import com.sepulveda.tienda.service.OrderService;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +17,24 @@ import java.util.Set;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
+//    variables para pruebas
+//    admin
+    @Value("${app.admin.email}")
+    private String adminEmail;
+
+    @Value("${app.admin.password}")
+    private String adminPassword;
+
+//    gestor
+    @Value("${app.gestor.email}")
+    private String gestorEmail;
+
+    @Value("${app.gestor.password}")
+    private String gestorPassword;
+
+//    contraseña del cliente de prueba
+@Value("${app.customer.password}")
+private String customerPassword;
 
     private final RoleRepository roleRepository;
     private final AppUserRepository appUserRepository;
@@ -28,15 +45,6 @@ public class DataInitializer implements CommandLineRunner {
     private final OrderRepository orderRepository;
     private final PasswordEncoder passwordEncoder;
     private final OrderService orderService;
-
-    @Value("${app.seed.admin-password:}")
-    private String adminPassword;
-
-    @Value("${app.seed.manager-password:}")
-    private String managerPassword;
-
-    @Value("${app.seed.customer-password:}")
-    private String customerPassword;
 
 //    En esta clase puedo crear datos antes de que empiece la app
     public DataInitializer(RoleRepository roleRepository,
@@ -75,7 +83,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        if (!appUserRepository.existsByEmail("admin@test.com")) {
+        if (!appUserRepository.existsByEmail(adminEmail)) {
 
             AppUser adminUser = new AppUser();
 
@@ -83,8 +91,8 @@ public class DataInitializer implements CommandLineRunner {
                     .orElseThrow();
 
             adminUser.setUsername("Administrador");
-            adminUser.setEmail("admin@test.com");
-            adminUser.setPassword(passwordEncoder.encode("Admin123!"));
+            adminUser.setEmail(adminEmail);
+            adminUser.setPassword(passwordEncoder.encode(adminPassword));
             adminUser.getRoles().add(adminRol);
 
             appUserRepository.save(adminUser);
@@ -125,18 +133,14 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private AppUser crearUsuarios(List<Role> roles) {
-        Role rolAdmin = roles.get(0);
         Role rolGestor = roles.get(1);
         Role rolCliente = roles.get(2);
 
         List<AppUser> users = new java.util.ArrayList<>();
-        if (adminPassword != null && !adminPassword.isBlank()
-                && appUserRepository.findByUsername("admin").isEmpty()) {
-            users.add(crearUsuario("admin", "admin@tienda.local", adminPassword, rolAdmin));
-        }
-        if (managerPassword != null && !managerPassword.isBlank()
+
+        if (gestorPassword != null && !gestorPassword.isBlank()
                 && appUserRepository.findByUsername("gestor").isEmpty()) {
-            users.add(crearUsuario("gestor", "gestor@tienda.local", managerPassword, rolGestor));
+            users.add(crearUsuario("gestor", gestorEmail, gestorPassword, rolGestor));
         }
 
         AppUser cliente = appUserRepository.findByUsername("cliente").orElse(null);

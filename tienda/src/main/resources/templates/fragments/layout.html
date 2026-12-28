@@ -15,7 +15,7 @@
         <a th:href="@{/products}">Productos</a>
 
         <!-- Visible para usuarios autenticados -->
-        <span sec:authorize="isAuthenticated()">
+        <span sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
             <a th:href="@{/pedidos/mis}">Mis pedidos</a>
             <a th:href="@{/pedidos/nuevo}">Nuevo pedido</a>
         </span>
