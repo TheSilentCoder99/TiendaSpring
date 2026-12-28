@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${titulo} + ' - Tienda'">Tienda</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 
@@ -44,9 +45,9 @@
     </nav>
 </header>
 
-<div th:fragment="mensajes">
-    <div th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
-    <div th:if="${mensajeError}" th:text="${mensajeError}"></div>
+<div th:fragment="mensajes" class="flash-messages">
+    <div class="flash-message" th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div class="flash-message" th:if="${mensajeError}" th:text="${mensajeError}"></div>
 </div>
 
 <footer th:fragment="footer">

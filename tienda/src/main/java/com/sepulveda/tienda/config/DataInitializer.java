@@ -5,6 +5,7 @@ import com.sepulveda.tienda.model.*;
 import com.sepulveda.tienda.repository.*;
 import com.sepulveda.tienda.service.OrderService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,6 +73,21 @@ public class DataInitializer implements CommandLineRunner {
         if (categoryRepository.count() > 0 || brandRepository.count() > 0
                 || tagRepository.count() > 0 || productRepository.count() > 0) {
             return;
+        }
+
+        if (!appUserRepository.existsByEmail("admin@test.com")) {
+
+            AppUser adminUser = new AppUser();
+
+            Role adminRol = roleRepository.findByName(Role.RolNombre.ADMIN)
+                    .orElseThrow();
+
+            adminUser.setUsername("Administrador");
+            adminUser.setEmail("admin@test.com");
+            adminUser.setPassword(passwordEncoder.encode("Admin123!"));
+            adminUser.getRoles().add(adminRol);
+
+            appUserRepository.save(adminUser);
         }
 
         // 2. Categorías, marcas y etiquetas

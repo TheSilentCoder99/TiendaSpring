@@ -1,5 +1,6 @@
 package com.sepulveda.tienda.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -26,7 +27,7 @@ public class Category {
 
     private String description; // puede ser nulo
 
-
+    @JsonIgnore
     @OneToMany(mappedBy = "category")
     private List<Product> products = new ArrayList<>();
 }

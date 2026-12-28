@@ -14,6 +14,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 public class Role {
+
     //Valores cerrados para el nombre del rol
     public enum RolNombre {
         ADMIN,

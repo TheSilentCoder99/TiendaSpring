@@ -1,5 +1,6 @@
 package com.sepulveda.tienda.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -28,6 +29,7 @@ public class Brand {
     @Column(nullable = false)
     private String country;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "brand")
     private List<Product> products = new ArrayList<>();
 }
