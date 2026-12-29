@@ -7,10 +7,13 @@ import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.service.AppUserService;
 import com.sepulveda.tienda.service.RoleService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Set;
@@ -19,6 +22,7 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin/users")
+@Validated
 public class UserAdminController {
 
     private final AppUserService userService;
@@ -60,7 +64,7 @@ public class UserAdminController {
     }
 
     @GetMapping("/{id}/edit")
-    public String mostrarEdicionUsuario(@PathVariable Long id, Model model) {
+    public String mostrarEdicionUsuario(@PathVariable @Min(1) @Positive Long id, Model model) {
         AppUser user = userService.findById(id);
 
 //        Si tiene roles asignados los extrae
@@ -79,7 +83,7 @@ public class UserAdminController {
     }
 
     @PostMapping("/{id}/save")
-    public String guardarEdicionUsuario(@PathVariable Long id,
+    public String guardarEdicionUsuario(@PathVariable @Min(1) @Positive Long id,
                                         @Valid @ModelAttribute("userForm") AdminUserEditForm form,
                                         BindingResult bindingResult,
                                         Authentication authentication,
@@ -114,7 +118,7 @@ public class UserAdminController {
     }
 
     @PostMapping("/{id}/activate")
-    public String cambiarEstadoActivacion(@PathVariable Long id,
+    public String cambiarEstadoActivacion(@PathVariable @Min(1) @Positive Long id,
                                           Authentication authentication,
                                           RedirectAttributes redirectAttributes) {
 

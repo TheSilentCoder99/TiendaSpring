@@ -3,6 +3,8 @@ package com.sepulveda.tienda.controller.web;
 import com.sepulveda.tienda.model.Brand;
 import com.sepulveda.tienda.service.BrandService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -44,13 +46,13 @@ public class BrandController {
     }
 
     @GetMapping("/editar/{id}")
-    public String formularioEditar(@PathVariable Long id, Model model) {
+    public String formularioEditar(@PathVariable @Min(1) @Positive Long id, Model model) {
         model.addAttribute("brand", brandService.findById(id));
         return "brands/form";
     }
 
     @PostMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String eliminar(@PathVariable @Min(1) @Positive Long id, RedirectAttributes redirectAttributes) {
         brandService.delete(id);
         redirectAttributes.addFlashAttribute("mensajeExito", "Marca eliminada correctamente.");
         return "redirect:/brands";

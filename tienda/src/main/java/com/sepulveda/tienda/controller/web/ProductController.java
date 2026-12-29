@@ -6,14 +6,18 @@ import com.sepulveda.tienda.service.CategoryService;
 import com.sepulveda.tienda.service.ProductService;
 import com.sepulveda.tienda.service.TagService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/products")
+@Validated
 public class ProductController {
 
     private final ProductService productService;
@@ -66,7 +70,7 @@ public class ProductController {
     }
 
     @GetMapping("/editar/{id}")
-    public String formularioEditar(@PathVariable Long id, Model model) {
+    public String formularioEditar(@PathVariable @Min(1) @Positive Long id, Model model) {
         model.addAttribute("product", productService.findById(id));
 //        Se cargan todos los datos del resto de entidades en model para generar el formulario
         cargarCatalogosFormulario(model);
@@ -74,14 +78,14 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public String DetalleProducto(@PathVariable Long id, Model model) {
+    public String DetalleProducto(@PathVariable @Min(1) @Positive Long id, Model model) {
         model.addAttribute("product", productService.findById(id));
 //      Se cargan todos los datos del resto de entidades en model para generar el formulario
         return "products/detail";
     }
 
     @PostMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String eliminar(@PathVariable @Min(1) @Positive Long id, RedirectAttributes redirectAttributes) {
         productService.delete(id);
         redirectAttributes.addFlashAttribute("mensajeExito", "Producto eliminado correctamente.");
         return "redirect:/products";

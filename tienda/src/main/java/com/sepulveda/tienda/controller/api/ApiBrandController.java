@@ -2,6 +2,7 @@ package com.sepulveda.tienda.controller.api;
 
 import com.sepulveda.tienda.model.Brand;
 import com.sepulveda.tienda.service.BrandService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,8 +20,8 @@ public class ApiBrandController {
     }
 
     @GetMapping
-    public List<Brand> listarMarcas() {
-        return brandService.findAll();
+    public ResponseEntity<List<Brand>> listarMarcas() {
+        return ResponseEntity.ok(brandService.findAll());
     }
 
 }

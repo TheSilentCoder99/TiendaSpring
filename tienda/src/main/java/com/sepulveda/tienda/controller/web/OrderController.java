@@ -8,12 +8,15 @@ import com.sepulveda.tienda.model.Role;
 import com.sepulveda.tienda.service.AppUserService;
 import com.sepulveda.tienda.service.OrderService;
 import com.sepulveda.tienda.service.ProductService;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -23,6 +26,7 @@ import java.util.Set;
 
 @Controller
 @RequestMapping("/pedidos")
+@Validated
 public class OrderController {
 
     private final OrderService orderService;
@@ -81,7 +85,7 @@ public class OrderController {
         }
 
     @GetMapping("/{id}")
-    public String detallePedido(@PathVariable Long id, Model model, Authentication authentication) {
+    public String detallePedido(@PathVariable @Min(1) @Positive Long id, Model model, Authentication authentication) {
 
         Order order = orderService.findById(id);
 

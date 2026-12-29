@@ -3,14 +3,18 @@ package com.sepulveda.tienda.controller.web;
 import com.sepulveda.tienda.model.Category;
 import com.sepulveda.tienda.service.CategoryService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/categories")
+@Validated
 public class CategoryController {
 
     private final CategoryService categoryService;
@@ -47,13 +51,13 @@ public class CategoryController {
     }
 
     @GetMapping("/editar/{id}")
-    public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
+    public String mostrarFormularioEditar(@PathVariable @Min(1) @Positive Long id, Model model) {
         model.addAttribute("category", categoryService.findById(id));
         return "categories/form";
     }
 
     @PostMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String eliminar(@PathVariable @Min(1) @Positive Long id, RedirectAttributes redirectAttributes) {
         categoryService.delete(id);
         redirectAttributes.addFlashAttribute("mensajeExito", "Categoría eliminada correctamente.");
         return "redirect:/categories";
