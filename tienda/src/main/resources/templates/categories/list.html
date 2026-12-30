@@ -13,11 +13,20 @@
         Nueva categoría
     </a>
 
+    <form th:action="@{/categories}" method="get">
+        <label for="q">Buscar</label>
+        <input id="q" type="text" name="q" th:value="${q}" placeholder="Nombre de la categoría...">
+
+        <button type="submit">Filtrar</button>
+        <a th:href="@{/categories}">Limpiar</a>
+    </form>
+
     <table>
         <thead>
         <tr>
             <th>ID</th>
             <th>Nombre</th>
+            <th>Descripción</th>
             <th>Acciones</th>
         </tr>
         </thead>
@@ -25,6 +34,7 @@
         <tr th:each="cat : ${categories}">
             <td th:text="${cat.id}">1</td>
             <td th:text="${cat.name}">Electrónica</td>
+            <td th:text="${cat.description != null and !#strings.isEmpty(cat.description) ? cat.description : '-'}">-</td>
             <td>
                 <a th:href="@{/categories/editar/{id}(id=${cat.id})}"
                    sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">

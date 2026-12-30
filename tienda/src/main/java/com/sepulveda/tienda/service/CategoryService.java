@@ -23,6 +23,7 @@ public class CategoryService {
     }
 
     public Category findById(Long categoryId) {
+        System.out.println("Buscando categoría: " + categoryId);
         return categoryRepository.findById(categoryId).orElseThrow(() -> new ResourceNotFoundException("Categoría", categoryId));
     }
 
@@ -41,6 +42,30 @@ public class CategoryService {
             throw new ResourceHasProductException("categoría");
         }
         categoryRepository.delete(BorrarCategoria);
+    }
+
+    public List<Category> buscar(Long CategoryId, String q) {
+        boolean tieneCategoria = CategoryId != null;
+
+        boolean tieneTexto = q != null && !q.trim().isEmpty();
+
+        if (tieneCategoria && tieneTexto) {
+            return categoryRepository
+                    .findByIdAndNameContainingIgnoreCase(
+                            CategoryId, q.trim());
+        }
+
+        if (tieneCategoria) {
+            return categoryRepository.findById(CategoryId)
+                    .map(List::of)
+                    .orElseGet(List::of);
+        }
+
+        if (tieneTexto) {
+            return categoryRepository.findByNameContainingIgnoreCase(q.trim());
+        }
+
+        return categoryRepository.findAll();
     }
 
 }

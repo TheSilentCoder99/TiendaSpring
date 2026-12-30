@@ -26,8 +26,9 @@ public class CategoryController {
 //    Recibir peticiones y devolver vistas cargadas con datos desde la BD. Llegan a la vista a través de model
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("categories", categoryService.findAll());
+    public String listar(@RequestParam(required = false) Long categoryId,@RequestParam(required = false) String q, Model model) {
+        model.addAttribute("categories", categoryService.buscar(categoryId,q));
+        model.addAttribute("q", q);
         return "categories/list";
     }
 

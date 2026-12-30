@@ -5,7 +5,6 @@ import com.sepulveda.tienda.exception.ResourceNotFoundException;
 import com.sepulveda.tienda.model.Product;
 import com.sepulveda.tienda.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

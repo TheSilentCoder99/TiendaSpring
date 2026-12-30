@@ -23,7 +23,17 @@
             <option th:each="cat : ${categories}"
                     th:value="${cat.id}"
                     th:text="${cat.name}"
-                    th:selected="${categoryId != null and categoryId == cat.id}">
+                    th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
+            </option>
+        </select>
+
+        <label for="brandId">Marca</label>
+        <select id="brandId" name="brandId">
+            <option value="">Todas</option>
+            <option th:each="brand : ${brands}"
+                    th:value="${brand.id}"
+                    th:text="${brand.name}"
+                    th:selected="${selectedBrandId != null and selectedBrandId == brand.id}">
             </option>
         </select>
 

@@ -1,4 +1,6 @@
 un gestor no debería ver la sección mis pedidos
-error al intentar ver los detalles de un pedido desde la cuenta de gestor
-un gestor no debería poder crear un nuevo pedido
 un gestor no debería poder añadir nada a un nuevo pedido / un administrador tampoco
+un gestor no debería poder crear un nuevo pedido
+error al intentar ver los detalles de un pedido desde la cuenta de gestor
+
+

@@ -91,8 +91,8 @@ public class OrderController {
 
         AppUser PropietarioPedido = userService.findByUsername(authentication.getName());
 
-//        Solo pueden ver el detalle de un pedido los administradores y los propietarios del pedido
-        if((comprobarAdmin(authentication.getName()) || order.getUser().getId().equals(PropietarioPedido.getId()))){
+//        Solo pueden ver el detalle de un pedido los administradores, los gestores y los propietarios del pedido
+        if((comprobarAdmin(authentication.getName()) || comprobarGestor(PropietarioPedido.getUsername())|| order.getUser().getId().equals(PropietarioPedido.getId()))){
 
             model.addAttribute("order", order);
             model.addAttribute("total", orderService.calcularTotal(order));
@@ -115,10 +115,23 @@ public class OrderController {
                                 @RequestParam Order.Status status,
                                 RedirectAttributes redirectAttributes, Authentication authentication) {
 
-            orderService.cambiarEstado(id, status);
-            redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
+//        Obtengo los datos del usuario
+        AppUser usuario = userService.findByUsername(authentication.getName());
 
-            return "redirect:/pedidos/" + id;
+//        Obtengo los datos del pedido
+        Order pedido = orderService.findById(id);
+
+        boolean is_gestor = usuario.getRoles().stream()
+                .anyMatch(role -> role.getName() == Role.RolNombre.GESTOR);
+
+        if(comprobarAdmin(usuario.getUsername()) || is_gestor){
+
+                orderService.cambiarEstado(id, status);
+                redirectAttributes.addFlashAttribute("mensajeExito", "Estado del pedido actualizado.");
+                return "redirect:/pedidos/" + id;
+            }
+
+        return "templates/error/405.html";
     }
 
     @PostMapping("/{id}/cancelar")
@@ -126,18 +139,21 @@ public class OrderController {
                                  Authentication authentication,
                                  RedirectAttributes redirectAttributes) {
 
-//        Se comprueba que el pedido pertenezca al usuario o que sea administrador para poder eliminarlo.
-        if ((userService.findByUsername(authentication.getName()).getId().equals(orderService.findById(id).getUser().getId()) || comprobarAdmin(authentication.getName())) && orderService.findById(id).getStatus().equals(Order.Status.PENDING)) {
-            try {
-                orderService.cancelarPedidoPropio(id, userService.findByUsername(authentication.getName()).getId());
-                redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
-            } catch (IllegalStateException ex) {
-                redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
+        AppUser usuario = userService.findByUsername(authentication.getName());
+        boolean esAdmin = comprobarAdmin(authentication.getName());
+
+        try {
+            if (esAdmin) {
+                orderService.cancelarPedidoComoAdmin(id);
+            } else {
+                orderService.cancelarPedidoPropio(id, usuario.getId());
             }
-            return "redirect:/pedidos/mis";
+            redirectAttributes.addFlashAttribute("mensajeExito", "Pedido cancelado y stock devuelto.");
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
         }
 
-        throw new AccessDeniedException("Acceso denegado. No tienes permiso para ver este recurso.");
+        return esAdmin ? "redirect:/pedidos" : "redirect:/pedidos/mis";
     }
 
     private Set<ItemPedidoRequest> extraerItemsSolicitados(Map<String, String> allParams) {
@@ -174,7 +190,17 @@ public class OrderController {
         if (usuario == null || usuario.getRoles() == null) {
             return false;
         }
-        return usuario.getRoles().contains(Role.RolNombre.ADMIN);
+//        Se comprueba si los roles del usuario incluye el de administrador
+        return usuario.getRoles().stream()
+                .anyMatch(role -> role.getName() == Role.RolNombre.ADMIN);
+    }
+
+    public boolean comprobarGestor(String Username){
+
+        AppUser usuario = userService.findByUsername(Username);
+
+        return usuario.getRoles().stream()
+                .anyMatch(role -> role.getName() == Role.RolNombre.GESTOR);
     }
 
     public boolean comprobarSesion(Authentication auth) {

@@ -15,8 +15,14 @@
 
         <div>
             <label for="name">Nombre</label>
-            <input id="name" type="text" th:field="*{name}">
+            <input id="name" type="text" th:field="*{name}" required>
             <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+
+        <div>
+            <label for="country">País</label>
+            <input id="country" type="text" th:field="*{country}" required>
+            <span th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></span>
         </div>
 
         <button type="submit">Guardar</button>

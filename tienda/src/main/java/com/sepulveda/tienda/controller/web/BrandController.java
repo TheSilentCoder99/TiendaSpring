@@ -22,8 +22,10 @@ public class BrandController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("brands", brandService.findAll());
+    public String listar(@RequestParam(required = false) Long brandId,@RequestParam(required = false) String q, Model model) {
+
+        model.addAttribute("brands", brandService.buscar(brandId,q));
+        model.addAttribute("q", q);
         return "brands/list";
     }
 
@@ -37,6 +39,7 @@ public class BrandController {
     public String guardar(@Valid @ModelAttribute("brand") Brand brand,
                           BindingResult bindingResult,
                           RedirectAttributes redirectAttributes) {
+
         if (bindingResult.hasErrors()) {
             return "brands/form";
         }

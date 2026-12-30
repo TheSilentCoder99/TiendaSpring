@@ -70,7 +70,7 @@ public class OrderService {
 
         Map<Product, Integer> productosSolicitados = new LinkedHashMap<>();
         for (Map.Entry<Long, Integer> entrada : cantidadesPorProducto.entrySet()) {
-            Product producto = productRepository.findById(entrada.getKey())
+            Product producto = productRepository.findByIdForUpdate(entrada.getKey())
                     .orElseThrow(() -> new ResourceNotFoundException("Producto", entrada.getKey()));
 
             if (producto.getStock() < entrada.getValue()) {
@@ -105,7 +105,7 @@ public class OrderService {
     @Transactional
     public Order cancel(Long orderId) {
 
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> new NoSuchElementException("Esta orden de pedido no existe"));
+        Order order = orderRepository.findByIdForUpdate(orderId).orElseThrow(() -> new NoSuchElementException("Esta orden de pedido no existe"));
 
         // 2. Solo se puede cancelar un pedido en estado PENDING
         if (order.getStatus() != Order.Status.PENDING) {
@@ -144,12 +144,17 @@ public class OrderService {
     @Transactional
     public void cambiarEstado(Long pedidoId, Order.Status status) {
 
-        Order pedidoActual = orderRepository.findById(pedidoId)
+        Order pedidoActual = orderRepository.findByIdForUpdate(pedidoId)
                 .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
 
         if (pedidoActual.getStatus() == Order.Status.CANCELLED && status != Order.Status.CANCELLED) {
             throw new IllegalStateException("No se puede reabrir un pedido cancelado.");
         }
+
+        if (pedidoActual.getStatus() == Order.Status.SHIPPED && status != Order.Status.SHIPPED) {
+            throw new IllegalStateException("El pedido ya ha sido enviado. No se puede modificar.");
+        }
+
         if (status == Order.Status.CANCELLED && pedidoActual.getStatus() != Order.Status.CANCELLED) {
             devolverStock(pedidoActual);
         }
@@ -163,7 +168,7 @@ public class OrderService {
         AppUser user = appUserRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("El usuario buscado no existe"));
 
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
 
         if (order.getUser() == null || !user.getId().equals(order.getUser().getId())) {
@@ -175,6 +180,20 @@ public class OrderService {
 
         devolverStock(order);
 
+        order.setStatus(Order.Status.CANCELLED);
+        orderRepository.save(order);
+    }
+
+    @Transactional
+    public void cancelarPedidoComoAdmin(Long orderId){
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
+
+        if (order.getStatus() != Order.Status.PENDING) {
+            throw new IllegalStateException("Solo se pueden cancelar pedidos pendientes.");
+        }
+
+        devolverStock(order);
         order.setStatus(Order.Status.CANCELLED);
         orderRepository.save(order);
     }

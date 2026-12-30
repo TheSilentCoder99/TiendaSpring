@@ -13,11 +13,20 @@
         Nueva marca
     </a>
 
+    <form th:action="@{/brands}" method="get">
+        <label for="q">Buscar</label>
+        <input id="q" type="text" name="q" th:value="${q}" placeholder="Nombre de la marca...">
+
+        <button type="submit">Filtrar</button>
+        <a th:href="@{/brands}">Limpiar</a>
+    </form>
+
     <table>
         <thead>
         <tr>
             <th>ID</th>
             <th>Nombre</th>
+            <th>País</th>
             <th>Acciones</th>
         </tr>
         </thead>
@@ -25,6 +34,7 @@
         <tr th:each="brand : ${brands}">
             <td th:text="${brand.id}">1</td>
             <td th:text="${brand.name}">Nike</td>
+            <td th:text="${brand.country}">España</td>
             <td>
                 <a th:href="@{/brands/editar/{id}(id=${brand.id})}"
                    sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">

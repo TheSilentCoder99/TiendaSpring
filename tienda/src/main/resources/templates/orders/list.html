@@ -32,7 +32,7 @@
 
                 <form th:action="@{/pedidos/{id}/estado(id=${order.id})}"
                       method="post"
-                      sec:authorize="hasRole('ADMIN')">
+                      sec:authorize="hasRole('ADMIN') || hasRole('GESTOR')">
                     <select name="status">
                         <option value="PENDING" th:selected="${order.status.name() == 'PENDING'}">Pendiente</option>
                         <option value="CONFIRMED" th:selected="${order.status.name() == 'CONFIRMED'}">Confirmado</option>

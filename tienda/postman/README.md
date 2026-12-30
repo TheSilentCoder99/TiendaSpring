@@ -21,6 +21,6 @@
 - Respuestas de recurso inexistente y parámetro de filtro inválido.
 - Código HTTP, tipo de contenido, estructura JSON y consistencia de las relaciones devueltas.
 
-La colección cubre las operaciones REST de consulta declaradas en `controller/api`; no incluye las rutas web Thymeleaf. La consulta de productos de una categoría usa la ruta declarada actualmente por el controlador: `GET /api/categories/categories/{id}/products`.
+La colección cubre las operaciones REST de consulta declaradas en `controller/api`; no incluye las rutas web Thymeleaf. La consulta de productos de una categoría usa la ruta `GET /api/categories/{id}/products`.
 
 Las solicitudes de detalle y filtros dependen de los valores capturados por las solicitudes de listado, por lo que conviene ejecutar la colección completa en orden. Si falla una prueba, revisa el resultado HTTP y el cuerpo de respuesta en Postman; un error al arrancar la aplicación debe resolverse antes de ejecutar la colección.

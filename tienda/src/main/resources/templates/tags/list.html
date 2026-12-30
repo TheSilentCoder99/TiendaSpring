@@ -13,6 +13,14 @@
         Nueva etiqueta
     </a>
 
+    <form th:action="@{/tags}" method="get">
+        <label for="q">Buscar</label>
+        <input id="q" type="text" name="q" th:value="${q}" placeholder="Nombre de la etiqueta...">
+
+        <button type="submit">Filtrar</button>
+        <a th:href="@{/tags}">Limpiar</a>
+    </form>
+
     <table>
         <thead>
         <tr>

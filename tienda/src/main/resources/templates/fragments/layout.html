@@ -13,6 +13,9 @@
     <nav>
         <a th:href="@{/}">Inicio</a>
         <a th:href="@{/products}">Productos</a>
+        <a th:href="@{/categories}">Categorías</a>
+        <a th:href="@{/brands}">Marcas</a>
+        <a th:href="@{/tags}">Etiquetas</a>
 
         <!-- Visible para usuarios autenticados -->
         <span sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
@@ -34,7 +37,7 @@
         </span>
 
         <!-- Invitados vs sesión iniciada -->
-        <span sec:authorize="isAnonymous()">
+        <span class="auth-links" sec:authorize="isAnonymous()">
             <a th:href="@{/login}">Iniciar sesión</a>
             <a th:href="@{/registro}">Registro</a>
         </span>

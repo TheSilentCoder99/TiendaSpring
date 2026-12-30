@@ -1,14 +1,13 @@
 package com.sepulveda.tienda.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-import java.nio.channels.AcceptPendingException;
-import java.nio.file.AccessDeniedException;
 import java.util.NoSuchElementException;
 
 @ControllerAdvice(basePackages = "com.sepulveda.tienda.controller.web")
@@ -63,9 +62,9 @@ public class WebExceptionHandler {
     }
 
     @ExceptionHandler(InsufficientAuthenticationException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public String handleUnauthorized(AccessDeniedException ex, Model model) {
-        return poblarError(model, HttpStatus.FORBIDDEN,"Acceso denegado", ex.getMessage());
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public String handleUnauthorized(InsufficientAuthenticationException ex, Model model) {
+        return poblarError(model, HttpStatus.UNAUTHORIZED, "Autenticación requerida", ex.getMessage());
     }
 
 //    Se asegura de que todos los métodos de control devuelvan los atributos necesarios para generar la vista
@@ -73,6 +72,6 @@ public class WebExceptionHandler {
         model.addAttribute("status", httpStatus.value());
         model.addAttribute("titulo", titulo);
         model.addAttribute("mensajeError", mensajeError);
-        return "error/custom-error";
+        return "custom-error";
     }
 }

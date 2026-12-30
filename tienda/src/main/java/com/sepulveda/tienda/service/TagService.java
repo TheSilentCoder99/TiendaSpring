@@ -2,6 +2,7 @@ package com.sepulveda.tienda.service;
 
 import com.sepulveda.tienda.exception.ResourceHasProductException;
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
+import com.sepulveda.tienda.model.Category;
 import com.sepulveda.tienda.model.Tag;
 import com.sepulveda.tienda.repository.ProductRepository;
 import com.sepulveda.tienda.repository.TagRepository;
@@ -18,6 +19,13 @@ public class TagService {
     private final ProductRepository productRepository;
 
     public List<Tag> findAll() {
+        return tagRepository.findAll();
+    }
+
+    public List<Tag> buscar(String q) {
+        if (q != null && !q.trim().isEmpty()) {
+            return tagRepository.findByNameContainingIgnoreCase(q.trim());
+        }
         return tagRepository.findAll();
     }
 

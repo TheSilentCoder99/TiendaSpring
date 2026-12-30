@@ -70,6 +70,11 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Excepti
             .requestMatchers(HttpMethod.GET, "/pedidos/*")
             .hasAnyRole("CLIENTE", "GESTOR", "ADMIN")
 
+//            regla especial para la consulta del estado un pedido específico
+            .requestMatchers(HttpMethod.POST, "/pedidos/*/estado")
+            .hasAnyRole("GESTOR", "ADMIN")
+
+
             // 9. Listado de todos los pedidos y cambio de estado
             .requestMatchers(
                     "/pedidos",

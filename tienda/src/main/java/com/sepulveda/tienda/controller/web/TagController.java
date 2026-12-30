@@ -24,8 +24,9 @@ public class TagController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("tags", tagService.findAll());
+    public String listar(@RequestParam(required = false) String q, Model model) {
+        model.addAttribute("tags", tagService.buscar(q));
+        model.addAttribute("q", q);
         return "tags/list";
     }
 

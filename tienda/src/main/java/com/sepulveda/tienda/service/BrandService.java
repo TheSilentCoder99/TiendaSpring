@@ -3,6 +3,7 @@ package com.sepulveda.tienda.service;
 import com.sepulveda.tienda.exception.ResourceHasProductException;
 import com.sepulveda.tienda.exception.ResourceNotFoundException;
 import com.sepulveda.tienda.model.Brand;
+import com.sepulveda.tienda.model.Product;
 import com.sepulveda.tienda.repository.BrandRepository;
 import com.sepulveda.tienda.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
@@ -40,5 +41,28 @@ public class BrandService {
             brandRepository.delete(marcaABorrar);
     }
 
+    public List<Brand> buscar(Long brandId, String q) {
+        boolean tieneMarca = brandId != null;
+
+        boolean tieneTexto = q != null && !q.trim().isEmpty();
+
+        if (tieneMarca && tieneTexto) {
+            return brandRepository
+                    .findByIdAndNameContainingIgnoreCase(
+                            brandId, q.trim());
+        }
+
+        if (tieneMarca) {
+            return brandRepository.findById(brandId)
+                    .map(List::of)
+                    .orElseGet(List::of);
+        }
+
+        if (tieneTexto) {
+            return brandRepository.findByNameContainingIgnoreCase(q.trim());
+        }
+
+        return brandRepository.findAll();
+    }
 }
 

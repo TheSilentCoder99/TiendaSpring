@@ -43,6 +43,8 @@ public class ProductController {
         model.addAttribute("products", productService.buscar(brandId,categoryId, q));
 
         model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("brands", brandService.findAll());
+        model.addAttribute("selectedBrandId", brandId);
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("q", q);
         return "products/list";

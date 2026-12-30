@@ -55,6 +55,10 @@ header nav > span {
     gap: 0.45rem;
 }
 
+header nav > .auth-links {
+    margin-left: auto;
+}
+
 header nav a,
 header nav button {
     display: inline-flex;

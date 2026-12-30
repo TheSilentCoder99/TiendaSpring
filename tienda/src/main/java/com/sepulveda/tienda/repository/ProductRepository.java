@@ -1,15 +1,25 @@
 package com.sepulveda.tienda.repository;
 import com.sepulveda.tienda.model.Product;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product,Long> {
 
 //    EntityGraph funciona en consultas concretas, no es una propiedad permanente de la entidad. Solo se pone en repositorios.
     @EntityGraph(attributePaths = {"category", "brand", "tags"})
     List<Product> findAll();
+
+    //    Bloqueo pesimista. Bloqueo transacciones en espera hasta que termine la primera que se inició.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.id = :id")
+    Optional<Product> findByIdForUpdate(@Param("id") Long id);
 
     List<Product> findByCategoryId(Long categoryId);
 

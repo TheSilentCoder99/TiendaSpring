@@ -60,15 +60,25 @@ Para ejecutar los tests:
 
 ## Cuentas iniciales
 
-Al iniciar, la aplicación crea los roles y, si se configura la contraseña correspondiente, puede crear estas cuentas de ejemplo:
+Al iniciar, la aplicación crea los roles y puede crear cuentas de ejemplo con estas variables de entorno:
 
-| Usuario | Rol | Propiedad de configuración |
+| Cuenta | Rol | Variables de entorno |
 | --- | --- | --- |
-| `admin` | Administrador | `app.seed.admin-password` |
-| `gestor` | Gestor | `app.seed.manager-password` |
-| `cliente` | Cliente | `app.seed.customer-password` |
+| `Administrador` | Administrador | `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
+| `gestor` | Gestor | `GESTOR_EMAIL`, `GESTOR_PASSWORD` |
+| `cliente` | Cliente | `CUSTOMER_PASSWORD` |
 
-Las contraseñas se configuran aparte y deben tener al menos seis caracteres. Si no se indican, no se crea esa cuenta; también puedes registrarte desde la propia aplicación como cliente.
+Las cinco variables deben estar definidas para que la aplicación arranque y las contraseñas deben tener al menos seis caracteres. El correo de la cuenta `cliente` se establece como `cliente@tienda.local`; también puedes registrarte desde la propia aplicación como cliente.
+
+Por ejemplo, además de las variables de MySQL configuradas antes:
+
+```bash
+export ADMIN_EMAIL=admin@tienda.local
+export ADMIN_PASSWORD=una_contraseña_segura
+export GESTOR_EMAIL=gestor@tienda.local
+export GESTOR_PASSWORD=otra_contraseña_segura
+export CUSTOMER_PASSWORD=contraseña_cliente
+```
 
 La primera vez que se inicia con el catálogo vacío, se cargan algunos productos y datos de ejemplo. Hibernate actualiza el esquema de la base de datos al arrancar (`spring.jpa.hibernate.ddl-auto=update`).
 
@@ -78,6 +88,7 @@ La primera vez que se inicia con el catálogo vacío, se cargan algunos producto
 - `/api/brands`: listado de marcas en formato JSON.
 - `/api/categories`: listado de categorías en formato JSON.
 - `/api/categories/{id}`: detalle de una categoría en formato JSON.
+- `/api/categories/{id}/products`: productos asociados a una categoría en formato JSON.
 
 Las páginas de gestión y pedidos requieren iniciar sesión y los permisos dependen del rol asignado.
 
