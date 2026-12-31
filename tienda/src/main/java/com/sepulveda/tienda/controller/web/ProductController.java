@@ -85,7 +85,6 @@ public class ProductController {
   @GetMapping("/{id}")
   public String DetalleProducto(@PathVariable @Min(1) @Positive Long id, Model model) {
     model.addAttribute("product", productService.findById(id));
-    //      Se cargan todos los datos del resto de entidades en model para generar el formulario
     return "products/detail";
   }
 

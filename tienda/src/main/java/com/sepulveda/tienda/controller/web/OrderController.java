@@ -65,6 +65,7 @@ public class OrderController {
       try {
         Set<ItemPedidoRequest> items = this.extraerItemsSolicitados(allParams);
         orderService.create(usuario.getId(), items);
+
       } catch (IllegalArgumentException | InsufficientStockException ex) {
         redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
         return "redirect:/pedidos/nuevo";
@@ -110,7 +111,7 @@ public class OrderController {
   }
 
   @GetMapping
-  public String todosLosPedidos(Model model, Authentication authentication) {
+  public String todosLosPedidos(Model model) {
 
     model.addAttribute("orders", orderService.findAll());
     return "orders/list";
@@ -125,9 +126,6 @@ public class OrderController {
 
     //        Obtengo los datos del usuario
     AppUser usuario = userService.findByUsername(authentication.getName());
-
-    //        Obtengo los datos del pedido
-    Order pedido = orderService.findById(id);
 
     boolean is_gestor =
         usuario.getRoles().stream().anyMatch(role -> role.getName() == Role.RolNombre.GESTOR);

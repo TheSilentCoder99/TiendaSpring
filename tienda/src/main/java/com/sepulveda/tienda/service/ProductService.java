@@ -32,7 +32,7 @@ public class ProductService {
   }
 
   public void delete(Long productoId) {
-    // Compruebo si la marca existe. FindById lanza 404 si no existe.
+
     Product productoABorrar = this.findById(productoId);
 
     productRepository.delete(productoABorrar);

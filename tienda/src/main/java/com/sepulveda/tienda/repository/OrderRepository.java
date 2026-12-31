@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-  //    Bloqueo pesimista. Bloqueo transacciones en espera hasta que termine la primera que se
+  //    Bloqueo pesimista. Bloqueo de transacciones en espera hasta que termine la primera que se
   // inició.
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select o from Order o where o.id = :id")

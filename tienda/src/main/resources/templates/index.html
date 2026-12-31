@@ -18,7 +18,7 @@
         <p>
             Sesión iniciada como <strong sec:authentication="name">usuario</strong>.
         </p>
-        <a th:href="@{/pedidos/mis}">Ir a mis pedidos</a>
+        <a th:href="@{/pedidos/mis}" sec:authorize="!hasRole('ADMIN') and !hasRole('GESTOR')">Ir a mis pedidos</a>
     </section>
 
 

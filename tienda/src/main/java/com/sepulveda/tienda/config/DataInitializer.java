@@ -347,8 +347,7 @@ public class DataInitializer implements CommandLineRunner {
 
   private void crearPedidosEjemplo(AppUser cliente, List<Product> productos) {
 
-    //        Reutilizo lógica implementada en el service para crear un pedido y crearle y añadirle
-    // líneas de pedido
+    // Reutilizo lógica implementada en el service para crear un pedido y crearle y añadirle líneas de pedido
 
     Order pedido1 =
         orderService.create(
@@ -361,6 +360,9 @@ public class DataInitializer implements CommandLineRunner {
         orderService.create(
             cliente.getId(), Set.of(new ItemPedidoRequest(productos.get(0).getId(), 8)));
     pedido2.setStatus(Order.Status.CONFIRMED);
+
+    orderRepository.save(pedido1);
     orderRepository.save(pedido2);
+
   }
 }

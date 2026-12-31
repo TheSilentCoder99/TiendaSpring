@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CategoryService {
 
-  // "Inyección de las dependencias"
   private final CategoryRepository categoryRepository;
   private final ProductRepository productRepository;
 
@@ -33,7 +32,7 @@ public class CategoryService {
   }
 
   public void delete(Long categoryId) {
-    // Compruebo si la categoría existe
+
     Category BorrarCategoria = this.findById(categoryId);
 
     // Compruebo si algún producto pertenece a la categoría

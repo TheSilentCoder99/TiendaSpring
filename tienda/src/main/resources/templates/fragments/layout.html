@@ -18,7 +18,7 @@
         <a th:href="@{/tags}">Etiquetas</a>
 
         <!-- Visible para usuarios autenticados -->
-        <span sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+        <span sec:authorize="isAuthenticated() and !hasRole('ADMIN') and !hasRole('GESTOR')">
             <a th:href="@{/pedidos/mis}">Mis pedidos</a>
             <a th:href="@{/pedidos/nuevo}">Nuevo pedido</a>
         </span>

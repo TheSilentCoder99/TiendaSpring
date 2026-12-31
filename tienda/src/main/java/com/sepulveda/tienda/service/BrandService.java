@@ -32,7 +32,7 @@ public class BrandService {
   }
 
   public void delete(Long brandId) {
-    // Compruebo si la marca existe
+
     Brand marcaABorrar = this.findById(brandId);
 
     // La borro o lanzo una excepción

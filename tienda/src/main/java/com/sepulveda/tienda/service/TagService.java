@@ -39,10 +39,8 @@ public class TagService {
 
   public void delete(Long etiquetaId) {
 
-    // Compruebo si la etiqueta existe
     Tag etiquetaABorrar = this.findById(etiquetaId);
 
-    // La borro o lanzo una excepción
     if (productRepository.existsByTagsId(etiquetaId)) {
       throw new ResourceHasProductException("etiqueta");
     }

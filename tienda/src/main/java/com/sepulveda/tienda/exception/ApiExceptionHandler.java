@@ -68,7 +68,7 @@ public class ApiExceptionHandler {
         "El parámetro '" + ex.getName() + "' tiene un formato incorrecto.");
   }
 
-  // Usa el DTO para asegurarse de que todos los métodos de control devuelvan los atributos
+  // Usar un DTO asegura que todos los métodos de control devuelvan los atributos
   // necesarios para generar el JSON
   private ResponseEntity<ErrorJson> devolverError(
       HttpStatus httpStatus, String titulo, String mensajeError) {

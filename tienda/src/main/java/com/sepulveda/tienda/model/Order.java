@@ -54,6 +54,7 @@ public class Order {
     item.setOrder(this); // sincroniza el lado propietario
   }
 
+//  Anotación para indicar que la propiedad devuelta por el méthodo no debe ir a la BD
   @Transient
   public BigDecimal getTotal() {
     return items.stream().map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);

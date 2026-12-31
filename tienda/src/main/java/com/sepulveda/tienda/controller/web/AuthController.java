@@ -21,6 +21,7 @@ public class AuthController {
     this.userService = userService;
   }
 
+  //    POST /login se procesa mediante Spring Security al configurar formLogin
   @GetMapping("/login")
   public String login() {
     return "auth/login";
@@ -52,7 +53,6 @@ public class AuthController {
     return "redirect:/login";
   }
 
-  //    El POST /login real lo procesa Spring Security cuando configures formLogin
   @GetMapping("/acceso-denegado")
   public String accesoDenegado() {
     return "custom-error";

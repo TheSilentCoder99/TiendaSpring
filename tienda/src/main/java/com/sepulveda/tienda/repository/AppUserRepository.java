@@ -10,7 +10,6 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
   Optional<AppUser> findById(Long id);
 
-  // Comprobar si un usuario existe mediante su username o email
   boolean existsByUsername(String username);
 
   boolean existsByEmail(String email);

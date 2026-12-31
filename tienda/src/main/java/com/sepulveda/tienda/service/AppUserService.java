@@ -136,8 +136,7 @@ public class AppUserService {
       }
     }
 
-    // Le doy los nuevos roles (sustituyendo los antiguos) y guardo los cambios en la BD. save se
-    // usa para crear y para actualizar.
+    // Le doy los nuevos roles (sustituyendo los antiguos) y guardo los cambios en la BD.
     usuario.setRoles(nuevosRoles);
     appUserRepository.save(usuario);
   }

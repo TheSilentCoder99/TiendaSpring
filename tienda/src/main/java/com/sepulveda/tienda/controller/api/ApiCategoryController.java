@@ -43,10 +43,10 @@ public class ApiCategoryController {
   public ResponseEntity<List<Product>> FindProductsCategory(
       @PathVariable @Positive @Min(1) Long id) {
 
-    //        obtengo la categoria del id
+    // Obtengo la categoria a través del id
     Category category = categoryService.findById(id);
 
-    //        a través de la categoría devuelvo sus productos
+    // A través de la categoría devuelvo sus productos
     return ResponseEntity.ok(productService.findByCategoryId(category.getId()));
   }
 }

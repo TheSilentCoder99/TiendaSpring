@@ -23,9 +23,6 @@ public class CategoryController {
     this.categoryService = categoryService;
   }
 
-  //    Recibir peticiones y devolver vistas cargadas con datos desde la BD. Llegan a la vista a
-  // través de model
-
   @GetMapping
   public String listar(
       @RequestParam(required = false) Long categoryId,
@@ -46,8 +43,7 @@ public class CategoryController {
   public String guardar(
       @Valid @ModelAttribute("category") Category category,
       BindingResult bindingResult,
-      RedirectAttributes redirectAttributes,
-      Model model) {
+      RedirectAttributes redirectAttributes) {
     if (bindingResult.hasErrors()) {
       return "categories/form";
     }
