@@ -1,8 +1,7 @@
 package com.sepulveda.tienda.exception;
 
-public class UserNotFoundException extends RuntimeException
-{
-    public UserNotFoundException(String username) {
-        super(" El usuario " + username + " no existe.");
-    }
+public class UserNotFoundException extends RuntimeException {
+  public UserNotFoundException(String username) {
+    super(" El usuario " + username + " no existe.");
+  }
 }

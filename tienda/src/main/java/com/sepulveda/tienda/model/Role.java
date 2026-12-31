@@ -2,11 +2,10 @@ package com.sepulveda.tienda.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Entity
 @Table(name = "roles")
@@ -15,23 +14,22 @@ import java.util.List;
 @NoArgsConstructor
 public class Role {
 
-    //Valores cerrados para el nombre del rol
-    public enum RolNombre {
-        ADMIN,
-        GESTOR,
-        CLIENTE
-    }
+  // Valores cerrados para el nombre del rol
+  public enum RolNombre {
+    ADMIN,
+    GESTOR,
+    CLIENTE
+  }
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
-    @Enumerated(EnumType.STRING)
-    private RolNombre name;
+  @NotNull
+  @Column(nullable = false, unique = true)
+  @Enumerated(EnumType.STRING)
+  private RolNombre name;
 
-
-    @ManyToMany(mappedBy = "roles")
-    private List<AppUser> AppUsers;
+  @ManyToMany(mappedBy = "roles")
+  private List<AppUser> AppUsers;
 }

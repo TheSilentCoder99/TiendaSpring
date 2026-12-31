@@ -20,83 +20,87 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Validated
 public class ProductController {
 
-    private final ProductService productService;
-    private final CategoryService categoryService;
-    private final BrandService brandService;
-    private final TagService tagService;
+  private final ProductService productService;
+  private final CategoryService categoryService;
+  private final BrandService brandService;
+  private final TagService tagService;
 
-    public ProductController(ProductService productService,
-                             CategoryService categoryService,
-                             BrandService brandService,
-                             TagService tagService) {
-        this.productService = productService;
-        this.categoryService = categoryService;
-        this.brandService = brandService;
-        this.tagService = tagService;
+  public ProductController(
+      ProductService productService,
+      CategoryService categoryService,
+      BrandService brandService,
+      TagService tagService) {
+    this.productService = productService;
+    this.categoryService = categoryService;
+    this.brandService = brandService;
+    this.tagService = tagService;
+  }
+
+  @GetMapping
+  public String listar(
+      @RequestParam(required = false) Long brandId,
+      @RequestParam(required = false) Long categoryId,
+      @RequestParam(required = false) String q,
+      Model model) {
+    model.addAttribute("products", productService.buscar(brandId, categoryId, q));
+
+    model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("brands", brandService.findAll());
+    model.addAttribute("selectedBrandId", brandId);
+    model.addAttribute("selectedCategoryId", categoryId);
+    model.addAttribute("q", q);
+    return "products/list";
+  }
+
+  @GetMapping("/nuevo")
+  public String formularioNuevo(Model model) {
+    model.addAttribute("product", new Product());
+    cargarCatalogosFormulario(model);
+    return "products/form";
+  }
+
+  @PostMapping("/guardar")
+  public String guardar(
+      @Valid @ModelAttribute("product") Product product,
+      BindingResult bindingResult,
+      RedirectAttributes redirectAttributes,
+      Model model) {
+    if (bindingResult.hasErrors()) {
+      cargarCatalogosFormulario(model);
+      return "products/form";
     }
+    productService.save(product);
+    redirectAttributes.addFlashAttribute("mensajeExito", "Producto guardado correctamente.");
+    return "redirect:/products";
+  }
 
-    @GetMapping
-    public String listar(@RequestParam(required = false) Long brandId,
-                         @RequestParam(required = false) Long categoryId,
-                         @RequestParam(required = false) String q,
-                         Model model) {
-        model.addAttribute("products", productService.buscar(brandId,categoryId, q));
+  @GetMapping("/editar/{id}")
+  public String formularioEditar(@PathVariable @Min(1) @Positive Long id, Model model) {
+    model.addAttribute("product", productService.findById(id));
+    //        Se cargan todos los datos del resto de entidades en model para generar el formulario
+    cargarCatalogosFormulario(model);
+    return "products/form";
+  }
 
-        model.addAttribute("categories", categoryService.findAll());
-        model.addAttribute("brands", brandService.findAll());
-        model.addAttribute("selectedBrandId", brandId);
-        model.addAttribute("selectedCategoryId", categoryId);
-        model.addAttribute("q", q);
-        return "products/list";
-    }
+  @GetMapping("/{id}")
+  public String DetalleProducto(@PathVariable @Min(1) @Positive Long id, Model model) {
+    model.addAttribute("product", productService.findById(id));
+    //      Se cargan todos los datos del resto de entidades en model para generar el formulario
+    return "products/detail";
+  }
 
-    @GetMapping("/nuevo")
-    public String formularioNuevo(Model model) {
-        model.addAttribute("product", new Product());
-        cargarCatalogosFormulario(model);
-        return "products/form";
-    }
+  @PostMapping("/eliminar/{id}")
+  public String eliminar(
+      @PathVariable @Min(1) @Positive Long id, RedirectAttributes redirectAttributes) {
+    productService.delete(id);
+    redirectAttributes.addFlashAttribute("mensajeExito", "Producto eliminado correctamente.");
+    return "redirect:/products";
+  }
 
-    @PostMapping("/guardar")
-    public String guardar(@Valid @ModelAttribute("product") Product product,
-                          BindingResult bindingResult,
-                          RedirectAttributes redirectAttributes,
-                          Model model) {
-        if (bindingResult.hasErrors()) {
-            cargarCatalogosFormulario(model);
-            return "products/form";
-        }
-        productService.save(product);
-        redirectAttributes.addFlashAttribute("mensajeExito", "Producto guardado correctamente.");
-        return "redirect:/products";
-    }
-
-    @GetMapping("/editar/{id}")
-    public String formularioEditar(@PathVariable @Min(1) @Positive Long id, Model model) {
-        model.addAttribute("product", productService.findById(id));
-//        Se cargan todos los datos del resto de entidades en model para generar el formulario
-        cargarCatalogosFormulario(model);
-        return "products/form";
-    }
-
-    @GetMapping("/{id}")
-    public String DetalleProducto(@PathVariable @Min(1) @Positive Long id, Model model) {
-        model.addAttribute("product", productService.findById(id));
-//      Se cargan todos los datos del resto de entidades en model para generar el formulario
-        return "products/detail";
-    }
-
-    @PostMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable @Min(1) @Positive Long id, RedirectAttributes redirectAttributes) {
-        productService.delete(id);
-        redirectAttributes.addFlashAttribute("mensajeExito", "Producto eliminado correctamente.");
-        return "redirect:/products";
-    }
-
-//    Method extra para centralizar el relleno de los desplegables
-    private void cargarCatalogosFormulario(Model model) {
-        model.addAttribute("categories", categoryService.findAll());
-        model.addAttribute("brands", brandService.findAll());
-        model.addAttribute("tags", tagService.findAll());
-    }
+  //    Method extra para centralizar el relleno de los desplegables
+  private void cargarCatalogosFormulario(Model model) {
+    model.addAttribute("categories", categoryService.findAll());
+    model.addAttribute("brands", brandService.findAll());
+    model.addAttribute("tags", tagService.findAll());
+  }
 }

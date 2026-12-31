@@ -1,8 +1,7 @@
 package com.sepulveda.tienda.exception;
 
-public class ResourceNotFoundException extends RuntimeException
-{
-    public ResourceNotFoundException(String resource, Long id) {
-        super(resource + " con id " + id + " no existe.");
-    }
+public class ResourceNotFoundException extends RuntimeException {
+  public ResourceNotFoundException(String resource, Long id) {
+    super(resource + " con id " + id + " no existe.");
+  }
 }

@@ -11,199 +11,221 @@ import com.sepulveda.tienda.model.Product;
 import com.sepulveda.tienda.repository.AppUserRepository;
 import com.sepulveda.tienda.repository.OrderRepository;
 import com.sepulveda.tienda.repository.ProductRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class OrderService {
 
-    private final OrderRepository orderRepository;
-    private final ProductRepository productRepository;
-    private final AppUserRepository appUserRepository;
+  private final OrderRepository orderRepository;
+  private final ProductRepository productRepository;
+  private final AppUserRepository appUserRepository;
 
-    public List<Order> findAll(){
-        return orderRepository.findAll();
+  public List<Order> findAll() {
+    return orderRepository.findAll();
+  }
+
+  public Order findById(Long orderId) {
+
+    return orderRepository
+        .findById(orderId)
+        .orElseThrow(
+            () -> new ResourceNotFoundException("El pedido que buscas no existe", orderId));
+  }
+
+  public List<Order> findAllByUserId(Long UserId) {
+    return orderRepository.findByUserIdOrderByCreatedAtDesc(UserId);
+  }
+
+  @Transactional
+  public Order create(Long UserId, Set<ItemPedidoRequest> itemsSolicitados) {
+
+    //        Busco al usuario que está realizando el pedido
+    AppUser usuario =
+        appUserRepository
+            .findById(UserId)
+            .orElseThrow(() -> new ResourceNotFoundException("Usuario", UserId));
+
+    //        Si no hay items seleccionados, se rechaza el proceso
+    if (itemsSolicitados == null || itemsSolicitados.isEmpty()) {
+      throw new IllegalArgumentException("El pedido debe contener al menos un producto.");
     }
 
-    public Order findById(Long orderId){
-
-        return orderRepository.findById(orderId).orElseThrow(() -> new ResourceNotFoundException("El pedido que buscas no existe", orderId));
+    Map<Long, Integer> cantidadesPorProducto = new LinkedHashMap<>();
+    for (ItemPedidoRequest pedidoItem : itemsSolicitados) {
+      if (pedidoItem == null || pedidoItem.productId() == null || pedidoItem.quantity() <= 0) {
+        throw new IllegalArgumentException(
+            "El producto y una cantidad mayor que cero son obligatorios.");
+      }
+      cantidadesPorProducto.merge(pedidoItem.productId(), pedidoItem.quantity(), Math::addExact);
     }
 
-    public List<Order> findAllByUserId(Long UserId){
-        return orderRepository.findByUserIdOrderByCreatedAtDesc(UserId);
+    //        Creo la orden y le asigno el usuario encontrado
+    Order order = new Order();
+    order.setUser(usuario);
+
+    Map<Product, Integer> productosSolicitados = new LinkedHashMap<>();
+    for (Map.Entry<Long, Integer> entrada : cantidadesPorProducto.entrySet()) {
+      Product producto =
+          productRepository
+              .findByIdForUpdate(entrada.getKey())
+              .orElseThrow(() -> new ResourceNotFoundException("Producto", entrada.getKey()));
+
+      if (producto.getStock() < entrada.getValue()) {
+        throw new InsufficientStockException(
+            "Stock insuficiente para el producto '"
+                + producto.getName()
+                + "' (disponible: "
+                + producto.getStock()
+                + ", solicitado: "
+                + entrada.getValue()
+                + ")");
+      }
+      productosSolicitados.put(producto, entrada.getValue());
     }
 
-    @Transactional
-    public Order create(Long UserId, Set<ItemPedidoRequest> itemsSolicitados) {
+    for (Map.Entry<Product, Integer> entrada : productosSolicitados.entrySet()) {
+      Product producto = entrada.getKey();
+      int cantidad = entrada.getValue();
+      producto.setStock(producto.getStock() - cantidad);
+      productRepository.save(producto);
+      //           Por cada producto encontrado, creo una línea de pedido
+      OrderItem item = new OrderItem();
 
-//        Busco al usuario que está realizando el pedido
-        AppUser usuario = appUserRepository.findById(UserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario", UserId));
+      //            A cada línea de pedido le agrego su información correspondiente
+      item.setProduct(producto);
+      item.setQuantity(cantidad);
+      item.setUnitPrice(producto.getPrice());
 
-//        Si no hay items seleccionados, se rechaza el proceso
-        if (itemsSolicitados == null || itemsSolicitados.isEmpty()) {
-            throw new IllegalArgumentException("El pedido debe contener al menos un producto.");
-        }
+      //            Añado la línea de pedido al pedido
+      order.addItem(item);
+    }
+    return orderRepository.save(order);
+  }
 
-        Map<Long, Integer> cantidadesPorProducto = new LinkedHashMap<>();
-        for (ItemPedidoRequest pedidoItem : itemsSolicitados) {
-            if (pedidoItem == null || pedidoItem.productId() == null || pedidoItem.quantity() <= 0) {
-                throw new IllegalArgumentException("El producto y una cantidad mayor que cero son obligatorios.");
-            }
-            cantidadesPorProducto.merge(pedidoItem.productId(), pedidoItem.quantity(), Math::addExact);
-        }
+  @Transactional
+  public Order cancel(Long orderId) {
 
-//        Creo la orden y le asigno el usuario encontrado
-        Order order = new Order();
-        order.setUser(usuario);
+    Order order =
+        orderRepository
+            .findByIdForUpdate(orderId)
+            .orElseThrow(() -> new NoSuchElementException("Esta orden de pedido no existe"));
 
-        Map<Product, Integer> productosSolicitados = new LinkedHashMap<>();
-        for (Map.Entry<Long, Integer> entrada : cantidadesPorProducto.entrySet()) {
-            Product producto = productRepository.findByIdForUpdate(entrada.getKey())
-                    .orElseThrow(() -> new ResourceNotFoundException("Producto", entrada.getKey()));
-
-            if (producto.getStock() < entrada.getValue()) {
-                throw new InsufficientStockException(
-                        "Stock insuficiente para el producto '" + producto.getName()
-                                + "' (disponible: " + producto.getStock()
-                                + ", solicitado: " + entrada.getValue() + ")"
-                );
-            }
-            productosSolicitados.put(producto, entrada.getValue());
-        }
-
-        for (Map.Entry<Product, Integer> entrada : productosSolicitados.entrySet()) {
-            Product producto = entrada.getKey();
-            int cantidad = entrada.getValue();
-            producto.setStock(producto.getStock() - cantidad);
-            productRepository.save(producto);
-//           Por cada producto encontrado, creo una línea de pedido
-            OrderItem item = new OrderItem();
-
-//            A cada línea de pedido le agrego su información correspondiente
-            item.setProduct(producto);
-            item.setQuantity(cantidad);
-            item.setUnitPrice(producto.getPrice());
-
-//            Añado la línea de pedido al pedido
-            order.addItem(item);
-        }
-        return orderRepository.save(order);
+    // 2. Solo se puede cancelar un pedido en estado PENDING
+    if (order.getStatus() != Order.Status.PENDING) {
+      throw new IllegalStateException("Solo se pueden cancelar pedidos en estado PENDING.");
     }
 
-    @Transactional
-    public Order cancel(Long orderId) {
+    // 3. Devolvemos al stock de cada producto la cantidad que tenía su línea de pedido
+    devolverStock(order);
 
-        Order order = orderRepository.findByIdForUpdate(orderId).orElseThrow(() -> new NoSuchElementException("Esta orden de pedido no existe"));
+    // 4. Cambiamos el estado a CANCELLED y guardamos el pedido actualizado
+    order.setStatus(Order.Status.CANCELLED);
+    return orderRepository.save(order);
+  }
 
-        // 2. Solo se puede cancelar un pedido en estado PENDING
-        if (order.getStatus() != Order.Status.PENDING) {
-            throw new IllegalStateException("Solo se pueden cancelar pedidos en estado PENDING.");
-        }
+  @Transactional
+  public BigDecimal calcularTotal(Order order) {
+    // Acumulador inicializado en BigDecimal.ZERO (evita problemas de precisión con decimales)
+    BigDecimal total = BigDecimal.ZERO;
 
-        // 3. Devolvemos al stock de cada producto la cantidad que tenía su línea de pedido
-        devolverStock(order);
+    // Sumamos el importe de cada línea: unitPrice * quantity
+    for (OrderItem item : order.getItems()) {
+      BigDecimal subtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+      total = total.add(subtotal);
+    }
+    return total;
+  }
 
-        // 4. Cambiamos el estado a CANCELLED y guardamos el pedido actualizado
-        order.setStatus(Order.Status.CANCELLED);
-        return orderRepository.save(order);
+  public void delete(Long orderId) {
+
+    Order order =
+        orderRepository
+            .findById(orderId)
+            .orElseThrow(() -> new NoSuchElementException("Esta orden de pedido no existe"));
+
+    orderRepository.delete(order);
+  }
+
+  @Transactional
+  public void cambiarEstado(Long pedidoId, Order.Status status) {
+
+    Order pedidoActual =
+        orderRepository
+            .findByIdForUpdate(pedidoId)
+            .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
+
+    if (pedidoActual.getStatus() == Order.Status.CANCELLED && status != Order.Status.CANCELLED) {
+      throw new IllegalStateException("No se puede reabrir un pedido cancelado.");
     }
 
-    @Transactional
-    public BigDecimal calcularTotal(Order order) {
-        // Acumulador inicializado en BigDecimal.ZERO (evita problemas de precisión con decimales)
-        BigDecimal total = BigDecimal.ZERO;
-
-        // Sumamos el importe de cada línea: unitPrice * quantity
-        for (OrderItem item : order.getItems()) {
-            BigDecimal subtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-            total = total.add(subtotal);
-        }
-        return total;
+    if (pedidoActual.getStatus() == Order.Status.SHIPPED && status != Order.Status.SHIPPED) {
+      throw new IllegalStateException("El pedido ya ha sido enviado. No se puede modificar.");
     }
 
-    public void delete(Long orderId) {
-
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new NoSuchElementException("Esta orden de pedido no existe"));
-
-        orderRepository.delete(order);
+    if (status == Order.Status.CANCELLED && pedidoActual.getStatus() != Order.Status.CANCELLED) {
+      devolverStock(pedidoActual);
     }
 
-    @Transactional
-    public void cambiarEstado(Long pedidoId, Order.Status status) {
+    pedidoActual.setStatus(status);
+    orderRepository.save(pedidoActual);
+  }
 
-        Order pedidoActual = orderRepository.findByIdForUpdate(pedidoId)
-                .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
+  @Transactional
+  public void cancelarPedidoPropio(Long orderId, Long userId) {
+    AppUser user =
+        appUserRepository
+            .findById(userId)
+            .orElseThrow(() -> new UserNotFoundException("El usuario buscado no existe"));
 
-        if (pedidoActual.getStatus() == Order.Status.CANCELLED && status != Order.Status.CANCELLED) {
-            throw new IllegalStateException("No se puede reabrir un pedido cancelado.");
-        }
+    Order order =
+        orderRepository
+            .findByIdForUpdate(orderId)
+            .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
 
-        if (pedidoActual.getStatus() == Order.Status.SHIPPED && status != Order.Status.SHIPPED) {
-            throw new IllegalStateException("El pedido ya ha sido enviado. No se puede modificar.");
-        }
-
-        if (status == Order.Status.CANCELLED && pedidoActual.getStatus() != Order.Status.CANCELLED) {
-            devolverStock(pedidoActual);
-        }
-
-        pedidoActual.setStatus(status);
-        orderRepository.save(pedidoActual);
+    if (order.getUser() == null || !user.getId().equals(order.getUser().getId())) {
+      throw new AccessDeniedException("Este pedido no te pertenece.");
+    }
+    if (order.getStatus() != Order.Status.PENDING) {
+      throw new IllegalStateException("Solo se pueden cancelar pedidos pendientes.");
     }
 
-    @Transactional
-    public void cancelarPedidoPropio(Long orderId, Long userId) {
-        AppUser user = appUserRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("El usuario buscado no existe"));
+    devolverStock(order);
 
-        Order order = orderRepository.findByIdForUpdate(orderId)
-                .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
+    order.setStatus(Order.Status.CANCELLED);
+    orderRepository.save(order);
+  }
 
-        if (order.getUser() == null || !user.getId().equals(order.getUser().getId())) {
-            throw new AccessDeniedException("Este pedido no te pertenece.");
-        }
-        if (order.getStatus() != Order.Status.PENDING) {
-            throw new IllegalStateException("Solo se pueden cancelar pedidos pendientes.");
-        }
+  @Transactional
+  public void cancelarPedidoComoAdmin(Long orderId) {
+    Order order =
+        orderRepository
+            .findByIdForUpdate(orderId)
+            .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
 
-        devolverStock(order);
-
-        order.setStatus(Order.Status.CANCELLED);
-        orderRepository.save(order);
+    if (order.getStatus() != Order.Status.PENDING) {
+      throw new IllegalStateException("Solo se pueden cancelar pedidos pendientes.");
     }
 
-    @Transactional
-    public void cancelarPedidoComoAdmin(Long orderId){
-        Order order = orderRepository.findByIdForUpdate(orderId)
-                .orElseThrow(() -> new NoSuchElementException("El pedido buscado no existe"));
+    devolverStock(order);
+    order.setStatus(Order.Status.CANCELLED);
+    orderRepository.save(order);
+  }
 
-        if (order.getStatus() != Order.Status.PENDING) {
-            throw new IllegalStateException("Solo se pueden cancelar pedidos pendientes.");
-        }
-
-        devolverStock(order);
-        order.setStatus(Order.Status.CANCELLED);
-        orderRepository.save(order);
+  private void devolverStock(Order order) {
+    for (OrderItem item : order.getItems()) {
+      Product product = item.getProduct();
+      product.setStock(product.getStock() + item.getQuantity());
+      productRepository.save(product);
     }
-
-    private void devolverStock(Order order) {
-        for (OrderItem item : order.getItems()) {
-            Product product = item.getProduct();
-            product.setStock(product.getStock() + item.getQuantity());
-            productRepository.save(product);
-        }
-    }
-
+  }
 }

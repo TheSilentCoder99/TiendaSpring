@@ -1,17 +1,14 @@
 package com.sepulveda.tienda.model;
 
-
 import jakarta.persistence.*;
-
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "orders")
@@ -20,44 +17,45 @@ import java.util.List;
 @NoArgsConstructor
 public class Order {
 
-//    Pedidos con estados cerrados
-    public enum Status {
-        PENDING, CONFIRMED, SHIPPED, CANCELLED
-    }
+  //    Pedidos con estados cerrados
+  public enum Status {
+    PENDING,
+    CONFIRMED,
+    SHIPPED,
+    CANCELLED
+  }
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @NotNull
-    @Column(nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+  @NotNull
+  @Column(nullable = false)
+  private LocalDateTime createdAt = LocalDateTime.now();
 
-    @NotNull
-    @Enumerated(EnumType.STRING)
-    @Column
-    private Status status = Status.PENDING;
+  @NotNull
+  @Enumerated(EnumType.STRING)
+  @Column
+  private Status status = Status.PENDING;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private AppUser user;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "user_id", nullable = false)
+  private AppUser user;
 
-//    Al borrar un pedido se borran todas las líneas de pedido
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderItem> items = new ArrayList<>();
+  //    Al borrar un pedido se borran todas las líneas de pedido
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<OrderItem> items = new ArrayList<>();
 
-    public void addItem(OrderItem item) {
+  public void addItem(OrderItem item) {
 
-//        Se añade una nueva línea de pedido a ESTAS líneas de pedido
-        items.add(item);
-//        Estas líneas de pedido pertenecen a este pedido
-        item.setOrder(this); // sincroniza el lado propietario
-    }
+    //        Se añade una nueva línea de pedido a ESTAS líneas de pedido
+    items.add(item);
+    //        Estas líneas de pedido pertenecen a este pedido
+    item.setOrder(this); // sincroniza el lado propietario
+  }
 
-    @Transient
-    public BigDecimal getTotal() {
-        return items.stream()
-                .map(OrderItem::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
+  @Transient
+  public BigDecimal getTotal() {
+    return items.stream().map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
 }

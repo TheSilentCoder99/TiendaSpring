@@ -15,44 +15,46 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class AuthController {
 
-    private final AppUserService userService;
+  private final AppUserService userService;
 
-    public AuthController(AppUserService userService) {
-        this.userService = userService;
-    }
+  public AuthController(AppUserService userService) {
+    this.userService = userService;
+  }
 
-    @GetMapping("/login")
-    public String login() {
-        return "auth/login";
-    }
+  @GetMapping("/login")
+  public String login() {
+    return "auth/login";
+  }
 
-    @GetMapping("/registro")
-    public String formularioRegistro(Model model) {
-        model.addAttribute("usuario", new AppUser());
-        return "auth/registro";
-    }
+  @GetMapping("/registro")
+  public String formularioRegistro(Model model) {
+    model.addAttribute("usuario", new AppUser());
+    return "auth/registro";
+  }
 
-    @PostMapping("/registro")
-    public String registrarUsuario(@Valid @ModelAttribute("usuario") AppUser user,
-                                   BindingResult bindingResult,
-                                   RedirectAttributes redirectAttributes,
-                                   Model model) {
-        if (bindingResult.hasErrors()) {
-            return "auth/registro";
-        }
-        try {
-            userService.register(user);
-        } catch (UserAlreadyExistsException ex) {
-            model.addAttribute("errorRegistro", ex.getMessage());
-            return "auth/registro";
-        }
-        redirectAttributes.addFlashAttribute("mensajeExito", "Registro completado. Ya puedes iniciar sesión.");
-        return "redirect:/login";
+  @PostMapping("/registro")
+  public String registrarUsuario(
+      @Valid @ModelAttribute("usuario") AppUser user,
+      BindingResult bindingResult,
+      RedirectAttributes redirectAttributes,
+      Model model) {
+    if (bindingResult.hasErrors()) {
+      return "auth/registro";
     }
+    try {
+      userService.register(user);
+    } catch (UserAlreadyExistsException ex) {
+      model.addAttribute("errorRegistro", ex.getMessage());
+      return "auth/registro";
+    }
+    redirectAttributes.addFlashAttribute(
+        "mensajeExito", "Registro completado. Ya puedes iniciar sesión.");
+    return "redirect:/login";
+  }
 
-//    El POST /login real lo procesa Spring Security cuando configures formLogin
-    @GetMapping("/acceso-denegado")
-    public String accesoDenegado() {
-        return "custom-error";
-    }
+  //    El POST /login real lo procesa Spring Security cuando configures formLogin
+  @GetMapping("/acceso-denegado")
+  public String accesoDenegado() {
+    return "custom-error";
+  }
 }

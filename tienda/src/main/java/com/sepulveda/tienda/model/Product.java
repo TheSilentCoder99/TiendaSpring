@@ -5,13 +5,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "products")
@@ -20,41 +19,39 @@ import java.util.Set;
 @NoArgsConstructor
 public class Product {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @NotBlank(message = "El nombre es obligatorio")
-    @Column(nullable = false, unique = true)
-    private String name;
+  @NotBlank(message = "El nombre es obligatorio")
+  @Column(nullable = false, unique = true)
+  private String name;
 
-    @Column
-    private String description;
+  @Column private String description;
 
-    @NotNull(message = "El precio es obligatorio")
-    @Positive(message = "El precio debe ser mayor que 0")
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal price;
+  @NotNull(message = "El precio es obligatorio")
+  @Positive(message = "El precio debe ser mayor que 0")
+  @Column(nullable = false, precision = 10, scale = 2)
+  private BigDecimal price;
 
-    @Min(value = 0, message = "El stock no puede ser negativo")
-    @Column
-    private int stock;
+  @Min(value = 0, message = "El stock no puede ser negativo")
+  @Column
+  private int stock;
 
-    @NotNull(message = "La categoría es obligatoria")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
+  @NotNull(message = "La categoría es obligatoria")
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "category_id", nullable = false)
+  private Category category;
 
-    @NotNull(message = "La marca es obligatoria")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "brand_id", nullable = false)
-    private Brand brand;
+  @NotNull(message = "La marca es obligatoria")
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "brand_id", nullable = false)
+  private Brand brand;
 
-    @ManyToMany
-    @JoinTable(
-            name = "product_tags",
-            joinColumns = @JoinColumn(name = "product_id"),
-            inverseJoinColumns = @JoinColumn(name = "tag_id"))
-    private Set<Tag> tags = new HashSet<>();
-
+  @ManyToMany
+  @JoinTable(
+      name = "product_tags",
+      joinColumns = @JoinColumn(name = "product_id"),
+      inverseJoinColumns = @JoinColumn(name = "tag_id"))
+  private Set<Tag> tags = new HashSet<>();
 }
